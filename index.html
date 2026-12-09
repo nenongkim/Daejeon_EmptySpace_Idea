@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>둔산 쉼·나눔 정거장 시뮬레이터</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<header id="top">
+  <div class="brand">
+    <div class="eyebrow">공공청사(캠코) 유휴 공간 활용 · 시연용 시제품</div>
+    <h1>둔산 쉼·나눔 정거장 시뮬레이터</h1>
+  </div>
+  <div class="seasons" id="seasons">
+    <button data-season="spring">🌸 봄</button>
+    <button data-season="summer" class="on">☀️ 여름</button>
+    <button data-season="autumn">🍂 가을</button>
+    <button data-season="winter">❄️ 겨울</button>
+  </div>
+  <div class="floors" id="floors">
+    <button data-floor="all" class="on">전체</button>
+    <button data-floor="1F">1F 아트리움</button>
+    <button data-floor="B1">B1 공실</button>
+  </div>
+  <div class="floors" id="speed">
+    <button data-speed="1" class="on">1배속</button>
+    <button data-speed="2">2배속</button>
+  </div>
+</header>
+
+<main>
+  <div id="stage">
+    <div id="board">
+      <div class="label">체감온도</div><div class="temp" id="temp">34℃</div><div class="alert" id="alert">폭염경보 · 2시간마다 20분 휴식 의무</div>
+    </div>
+    <div id="kit"><div class="label">오늘의 키트</div><div id="kitList"></div></div>
+    <div id="hint">구역을 클릭하면 역할을 볼 수 있어요 · 드래그로 회전, 휠로 확대</div>
+  </div>
+
+  <aside id="panel">
+    <section id="stats">
+      <div class="stat"><b id="sVisit">0</b><span>쉼터 이용</span></div>
+      <div class="stat"><b id="sCheck">0</b><span>검수 완료</span></div>
+      <div class="stat"><b id="sDonate">0</b><span>나눔 접수</span></div>
+      <div class="stat accent"><b id="sLoop">0</b><span>순환 횟수</span></div>
+    </section>
+    <section id="shelf">
+      <div class="label">나눔 선반 (쉼터 비품)</div>
+      <div id="shelfItems"><span class="empty">아직 비어 있어요. 나눔 시민을 배치해 보세요.</span></div>
+    </section>
+    <section id="scenario">
+      <div class="label">시나리오</div>
+      <div id="scenarioBody"><p class="empty">아래 카드에서 이용자를 골라 배치하면 문제 상황과 해결 과정이 재생돼요.</p></div>
+    </section>
+    <section id="badges"><div class="label">획득 배지</div><div id="badgeList"><span class="empty">없음</span></div></section>
+  </aside>
+</main>
+
+<footer id="deck"></footer>
+
+<div id="popup" hidden><button id="popupClose">×</button><h3 id="popupTitle"></h3><p id="popupBody"></p></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
