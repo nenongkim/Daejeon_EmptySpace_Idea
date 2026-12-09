@@ -245,17 +245,25 @@ document.getElementById('popupClose').onclick = () => document.getElementById('p
 
 // ---------------------------------------------------------------- actors
 function makeActor(ch) {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 0.9, 6, 14), new THREE.MeshStandardMaterial({ color: ch.color, roughness: 0.5 }));
-  body.position.y = 0.9; body.castShadow = true; g.add(body);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffe0c2 }));
-  head.position.y = 1.85; head.castShadow = true; g.add(head);
+  const g = new THREE.Group(); const inner = new THREE.Group(); g.add(inner);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 0.9, 6, 14), new THREE.MeshStandardMaterial({ color: ch.color, roughness: 0.5, transparent: true }));
+  body.position.y = 0.9; body.castShadow = true; inner.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffe0c2, transparent: true }));
+  head.position.y = 1.85; head.castShadow = true; inner.add(head);
   const el = document.createElement('div'); el.className = 'clabel'; el.innerHTML = `${ch.ic} ${ch.name} <span class="pb">⚠</span>`;
-  const lo = new CSS2DObject(el); lo.position.y = 2.5; g.add(lo);
-  g.userData.label = el; g.userData.body = body;
+  const lo = new CSS2DObject(el); lo.position.y = 2.5; inner.add(lo);
+  g.userData = { label: el, body, head, inner, ch, ghost: false, base: `${ch.ic} ${ch.name} <span class="pb">⚠</span>` };
   return g;
 }
-
+// when the actor's floor is hidden, show a translucent ghost at the visible floor's level
+function updateGhost(a) {
+  const u = a.actor.userData, onF = a.actor.position.y === FLOOR_Y['1F'] ? '1F' : 'B1';
+  const hidden = !floors[onF].visible;
+  a.actor.visible = true;
+  if (hidden) { u.inner.position.y = FLOOR_Y[onF === '1F' ? 'B1' : '1F'] - FLOOR_Y[onF]; u.body.material.opacity = u.head.material.opacity = 0.3; u.body.castShadow = u.head.castShadow = false; }
+  else { u.inner.position.y = 0; u.body.material.opacity = u.head.material.opacity = 1; u.body.castShadow = u.head.castShadow = true; }
+  if (hidden !== u.ghost) { u.ghost = hidden; if (!a.done) u.label.innerHTML = hidden ? `${u.base} <span class="where">${onF}에 있음</span>` : u.base; }
+}
 function runScenario(key) {
   const ch = CHARS[key], s = state.season;
   const steps = ch.steps(s);
@@ -300,7 +308,7 @@ function applyFx(a, st) {
   renderStats();
 }
 function finish(a) {
-  a.done = true; a.actor.userData.label.innerHTML = `${a.ch.ic} ${a.ch.name} <span class="ok">✓</span>`;
+  a.done = true; a.actor.userData.label.innerHTML = `${a.ch.ic} ${a.ch.name} <span class="ok">✓</span>`; updateGhost(a);
   renderScenario(a);
   setTimeout(() => { scene.remove(a.actor); state.actors = state.actors.filter(x => x !== a); document.querySelector(`.card[data-key="${a.key}"]`)?.classList.remove('busy'); }, 2500);
 }
@@ -348,7 +356,7 @@ function tick() {
   const dt = Math.min(clock.getDelta(), 0.05) * state.speed;
   for (const a of state.actors) {
     if (a.done) continue;
-    a.actor.visible = (a.actor.position.y === FLOOR_Y['1F'] ? floors['1F'] : floors['B1']).visible;
+    updateGhost(a);
     if (!a.arrived) {
       const dist = a.from.distanceTo(a.to); a.t += dt * 4.5 / Math.max(dist, 1);
       const k = Math.min(1, a.t), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;

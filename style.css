@@ -72,3 +72,4 @@ main{display:grid;grid-template-columns:1fr 340px;min-height:0}
 
 @media (max-width:900px){main{grid-template-columns:1fr}#panel{display:none}}
 .sign{font-size:10px;font-weight:700;color:#fff;background:rgba(10,15,28,.55);padding:1px 6px;border-radius:4px;white-space:nowrap;pointer-events:none}
+.clabel .where{color:#ffd98a;font-weight:600;font-size:11px}
