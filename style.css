@@ -24,6 +24,21 @@ main{display:grid;grid-template-columns:1fr 340px;min-height:0}
 #kitList{display:flex;flex-wrap:wrap;gap:5px}
 #kitList span{background:#1d2740;border:1px solid #2f3d5c;border-radius:6px;padding:3px 8px;font-size:12px}
 #hint{position:absolute;bottom:10px;left:14px;font-size:12px;color:#3b4a66}
+#board,#kit,#hint{z-index:3}
+
+/* 계절 화면 효과 (3D 위에 얹는 색 필터, 클릭은 통과) */
+#weatherFx{position:absolute;inset:0;pointer-events:none;z-index:1;transition:opacity .6s}
+.fx-spring{background:radial-gradient(ellipse at 50% 0%,rgba(255,226,80,.38),transparent 65%),linear-gradient(rgba(238,214,100,.16),rgba(238,214,100,.22))}
+.fx-summer{background:radial-gradient(circle at 58% -4%,rgba(255,252,220,.95) 0 46px,rgba(255,190,80,.6) 110px,transparent 40%),linear-gradient(to top,rgba(255,80,20,.32),rgba(255,140,50,.1) 65%);animation:heat 1.8s ease-in-out infinite alternate}
+.fx-autumn{background:linear-gradient(rgba(255,190,110,.12),rgba(255,160,90,.1))}
+.fx-winter{background:radial-gradient(ellipse at center,transparent 50%,rgba(215,232,255,.6) 100%),linear-gradient(rgba(200,220,255,.16),rgba(200,220,255,.16));box-shadow:inset 0 0 90px rgba(255,255,255,.75)}
+@keyframes heat{from{opacity:.72}to{opacity:1}}
+#board.s-spring .temp{color:#ffe066}
+#board.s-summer .temp{color:#ff6a3d}
+#board.s-summer .alert{color:#ff8a6a;font-weight:700}
+#board.s-autumn .temp{color:#ffc27a}
+#board.s-winter .temp{color:#8fd0ff}
+#board.s-winter .alert{color:#b8e0ff;font-weight:700}
 
 #panel{background:#141c2e;border-left:1px solid #263249;padding:14px;display:flex;flex-direction:column;gap:14px;overflow:auto}
 #stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}

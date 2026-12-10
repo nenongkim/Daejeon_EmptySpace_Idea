@@ -11,7 +11,7 @@ const W = 22, D = 18; // floor size (m)
 // zones: x,z = centre in floor coords (origin at centre), w,d = size
 const ZONES = [
   // 1F
-  { id: 'rest',    floor: '1F', kind: 'sh', name: '휴식 좌석 존',       x: -6.5, z: -4.5, w: 8,   d: 8,  desc: '냉난방 휴식 좌석과 소파. 작업복 차림 그대로 들어와 20분 쉬고 나간다. 출입 등록이 없다.' },
+  { id: 'rest',    floor: '1F', kind: 'sh', name: '휴식 좌석 존',       x: -5.4, z: -4.6, w: 10.6, d: 8.2, desc: '냉난방 휴식 좌석. 혼자 조용히 쉬는 1인 휴식 부스 5칸(칸막이·독서등·충전), 벽을 보고 앉는 1인 카운터 4석, 여럿이 앉는 테이블 6개와 소파. 작업복 차림 그대로 들어와 20분 쉬고 나간다. 출입 등록이 없다.' },
   { id: 'kit',     floor: '1F', kind: 'sh', name: '계절 키트 배부대',   x: 4.5,  z: -6.5, w: 8,   d: 3.5,desc: '계절별 대비 키트. 의약외품과 생활용품만 두고, 의약품이 필요한 사람은 약국·보건소로 안내한다.' },
   { id: 'aid',     floor: '1F', kind: 'sh', name: '정수기·충전·응급 코너', x: 4.5, z: -2.5, w: 8, d: 3.5,desc: '정수기, 휴대폰 충전, 구급함, 온열·한랭 증상 체크표, 119·서구보건소 연계 안내.' },
   { id: 'meet',    floor: '1F', kind: 'tr', name: '안심 만남존',       x: -6.5, z: 2.5,  w: 8,   d: 5,  desc: '운영 인력이 있는 실내 거래 테이블. 지하 검수를 마친 물건을 여기서 거래한다.' },
@@ -29,10 +29,24 @@ const ZONES = [
 ];
 
 const SEASONS = {
-  spring: { label: '봄',  temp: '18℃', alert: '꽃가루 농도 높음 · 미세먼지 나쁨', sky: 0xf2f7ff, light: 0xfff3f6, kit: ['KF94 마스크', '물티슈', '손수건'], chars: ['rider', 'buyer', 'seller', 'donor'] },
-  summer: { label: '여름', temp: '34℃', alert: '폭염경보 · 체감온도 33℃ 이상, 2시간마다 20분 휴식 의무', sky: 0xfff4e0, light: 0xfff0d0, kit: ['쿨링팩', '쿨토시', '넥쿨러', '얼음물', '이온음료', '포도당 캔디', '선크림'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
-  autumn: { label: '가을', temp: '9℃',  alert: '큰 일교차 · 오후 강한 비', sky: 0xf6efe4, light: 0xffe9cc, kit: ['우비', '얇은 담요', '따뜻한 차'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor'] },
-  winter: { label: '겨울', temp: '-8℃', alert: '한파경보 · 한랭질환 주의', sky: 0xe8eef8, light: 0xdfe8ff, kit: ['핫팩', '넥워머', '장갑', '따뜻한 음료'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
+  // bg: 하늘색, fog/fogD: 안개(꽃가루 뿌연 공기·한파 냉기), sunI/hemiI: 빛 세기, short: 안내 데스크 표지판 문구
+  spring: { label: '봄',  temp: '18℃', alert: '꽃가루 농도 매우 높음 · 미세먼지 나쁨', short: '꽃가루 매우 높음', bg: 0xeee9c6, fog: 0xece2a6, fogD: 0.013, light: 0xfff3c8, sunI: 2.2, hemiI: 1.1, kit: ['KF94 마스크', '보호 안경', '물티슈', '손수건'], chars: ['rider', 'buyer', 'seller', 'donor'] },
+  summer: { label: '여름', temp: '34℃', alert: '폭염경보 · 체감온도 33℃ 이상, 2시간마다 20분 휴식 의무', short: '폭염경보', bg: 0xffa65a, fog: 0xffb070, fogD: 0.009, light: 0xffd29a, sunI: 3.6, hemiI: 1.3, kit: ['쿨링팩', '쿨토시', '넥쿨러', '얼음물', '이온음료', '포도당 캔디', '선크림'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
+  autumn: { label: '가을', temp: '9℃',  alert: '큰 일교차 · 오후 강한 비', short: '큰 일교차', bg: 0xf0d6ad, fog: 0xf0d6ad, fogD: 0.005, light: 0xffe2b8, sunI: 2.2, hemiI: 1.1, kit: ['우비', '얇은 담요', '따뜻한 차'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor'] },
+  winter: { label: '겨울', temp: '-8℃', alert: '한파경보 · 한랭질환 주의', short: '한파경보', bg: 0xaebdd2, fog: 0xe2eaf5, fogD: 0.017, light: 0xcfe0ff, sunI: 1.3, hemiI: 1.0, kit: ['핫팩', '넥워머', '장갑', '따뜻한 음료'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
+};
+// 건물 바깥 날씨 입자. 실내에는 들어오지 않는다(쉼터 안은 깨끗하고 쾌적하다는 대비).
+// n: 개수, vy: 오르내리는 속도(+ 상승, - 하강), sway: 흔들림, drift: 바람, add: 빛나는 효과
+const WEATHER = {
+  spring: [ { n: 2600, color: 0xd99a00, size: 0.3,  opacity: 0.95, vy: -0.12, sway: 0.7, drift: 0.5 },           // 꽃가루
+            { n: 900,  color: 0xb8a000, size: 0.5,  opacity: 0.45, vy: 0.08,  sway: 0.9, drift: 0.4 },           // 떠다니는 꽃가루 뭉치
+            { n: 320,  color: 0xff8fb8, size: 0.5,  opacity: 0.95, vy: -0.7,  sway: 1.3, drift: 0.8 } ],         // 꽃잎
+  summer: [ { n: 700,  color: 0xff6a1a, size: 0.7,  opacity: 0.22, vy: 1.1,   sway: 0.5, drift: 0, add: true, y0: 4, y1: 18 },  // 아지랑이
+            { n: 120,  color: 0xfff1a8, size: 0.35, opacity: 0.8,  vy: 0.5,   sway: 0.3, drift: 0, add: true, y0: 6, y1: 20 } ], // 반짝이는 열기
+  autumn: [ { n: 180,  color: 0xd9822b, size: 0.42, opacity: 0.9,  vy: -0.9,  sway: 1.4, drift: 0.6 },
+            { n: 120,  color: 0xb5451b, size: 0.38, opacity: 0.9,  vy: -1.0,  sway: 1.2, drift: 0.6 } ],
+  winter: [ { n: 2200, color: 0xffffff, size: 0.32, opacity: 0.95, vy: -1.5,  sway: 0.5, drift: -0.4 },          // 눈
+            { n: 500,  color: 0xffffff, size: 0.55, opacity: 0.9,  vy: -2.2,  sway: 0.7, drift: -0.6 } ],        // 큰 눈송이
 };
 
 // scenario steps: {z: zone id, t: text, fx: side effect}
@@ -109,7 +123,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 stage.appendChild(renderer.domElement);
 const labelRenderer = new CSS2DRenderer();
-Object.assign(labelRenderer.domElement.style, { position: 'absolute', top: 0, left: 0, pointerEvents: 'none' });
+Object.assign(labelRenderer.domElement.style, { position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 2 });
 stage.appendChild(labelRenderer.domElement);
 
 const scene = new THREE.Scene();
@@ -165,14 +179,24 @@ buildFloor('B1'); buildFloor('1F');
 
 // zone furnishing ----------------------------------------------------------
 const KITC = [F.P.water, F.P.white, F.P.fabricBlue, F.P.yellow, F.P.amber];
+let deskSign = null;
 const FURNISH = {
   rest(g, z) { // 휴식 좌석 존
-    F.sofa(g, z.x - 2.2, z.z - 2.4, 0); F.sofa(g, z.x + 0.6, z.z - 2.4, 0);
-    F.sofa(g, z.x - 2.2, z.z + 1.0, Math.PI); F.sofa(g, z.x + 0.6, z.z + 1.0, Math.PI);
-    F.roundTable(g, z.x - 2.2, z.z - 0.7, 0.5); F.roundTable(g, z.x + 0.6, z.z - 0.7, 0.5);
-    F.armchair(g, z.x + 2.9, z.z - 2.2, -Math.PI / 2); F.armchair(g, z.x + 2.9, z.z + 0.8, -Math.PI / 2);
-    F.sofa(g, z.x - 1.0, z.z + 3.0, Math.PI, F.P.fabricOrange, 3);
-    F.plant(g, z.x - 3.6, z.z + 3.4); F.plant(g, z.x + 3.5, z.z - 3.5, true);
+    // 뒤쪽 벽: 1인 휴식 부스 5칸
+    const boothC = [F.P.fabricGreen, F.P.fabricBlue, F.P.fabricOrange, F.P.fabricGreen, F.P.fabricBlue];
+    for (let i = 0; i < 5; i++) F.privateBooth(g, -8.5 + i * 1.9, -7.9, 0, boothC[i]);
+    // 왼쪽 벽: 벽을 보고 앉는 1인 카운터 4석
+    F.soloCounter(g, -10.35, -4.3, Math.PI / 2, 4);
+    // 가운데: 4인 테이블 3개 + 2인 원형 테이블 3개
+    for (const x of [-7.6, -4.6, -1.6]) {
+      F.table(g, x, -5.4, 1.2, 0.8);
+      F.chair(g, x - 0.3, -6.1, 0); F.chair(g, x + 0.3, -6.1, 0); F.chair(g, x - 0.3, -4.7, Math.PI); F.chair(g, x + 0.3, -4.7, Math.PI);
+      F.roundTable(g, x, -2.9, 0.5);
+      F.chair(g, x - 0.75, -2.9, Math.PI / 2, F.P.fabricGreen); F.chair(g, x + 0.75, -2.9, -Math.PI / 2, F.P.fabricGreen);
+    }
+    // 앞쪽: 소파 2개
+    F.sofa(g, -7.0, -1.2, Math.PI); F.sofa(g, -3.6, -1.2, Math.PI, F.P.fabricOrange);
+    F.plant(g, -1.0, -1.2, true);
   },
   kit(g, z) { F.kitStand(g, z.x - 1.2, z.z, 0, KITC); F.signBoard(g, z.x + 2.6, z.z - 0.6, 0, '계절 키트 · 무료', F.P.blue, 1.5); F.cartons(g, z.x + 2.2, z.z + 0.8, 2); },
   aid(g, z) {
@@ -190,7 +214,7 @@ const FURNISH = {
     F.shelfUnit(g, z.x - 2.0, z.z + 1.6, Math.PI, 2.2); F.cartons(g, z.x + 1.6, z.z + 1.2, 3);
     F.signBoard(g, z.x + 3.3, z.z, Math.PI / 2, '나눔 선반 · 자유롭게', F.P.amber, 1.4);
   },
-  desk(g, z) { F.counter(g, z.x, z.z, 3.2); F.monitor(g, z.x - 0.8, z.z - 0.1, 0, 1.03); F.chair(g, z.x - 0.8, z.z - 0.9, 0); F.signBoard(g, z.x + 2.4, z.z, 0, '체감온도 34℃ · 폭염경보', F.P.red, 1.8); },
+  desk(g, z) { F.counter(g, z.x, z.z, 3.2); F.monitor(g, z.x - 0.8, z.z - 0.1, 0, 1.03); F.chair(g, z.x - 0.8, z.z - 0.9, 0); deskSign = F.signBoard(g, z.x + 2.4, z.z, 0, '체감온도 34℃ · 폭염경보', F.P.red, 1.8); },
   elev1(g, z) { F.elevator(g, z.x + 0.6, z.z + 0.3, 2.4, 2.2, Math.PI); F.stairs(g, z.x - 1.9, z.z + 1.0, Math.PI, 6); },
   elev0(g, z) { F.benchRow(g, z.x + 1.2, z.z + 1.2, 0, 3); F.plant(g, z.x + 2.2, z.z - 1.0); },
   recv(g, z) {
@@ -228,6 +252,80 @@ for (const z of ZONES) {
 }
 const zoneById = Object.fromEntries(ZONES.map(z => [z.id, z]));
 const zonePos = id => { const z = zoneById[id]; return new THREE.Vector3(z.x, FLOOR_Y[z.floor], z.z); };
+
+// ---------------------------------------------------------------- season weather
+const dotTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);
+})();
+const WXB = { x: 22, z: 18, y0: -4, y1: 22 }; // 입자가 움직이는 범위
+const insideBldg = (x, y, z) => Math.abs(x) < W / 2 + 0.5 && Math.abs(z) < D / 2 + 0.5 && y > -0.6 && y < FLOOR_Y['1F'] + 4.7;
+function wxSpawn(pos, i, c, edge) {
+  const y0 = c.y0 ?? WXB.y0, y1 = c.y1 ?? WXB.y1; let x, y, z, k = 0;
+  do {
+    x = (Math.random() * 2 - 1) * WXB.x; z = (Math.random() * 2 - 1) * WXB.z;
+    y = edge ? (c.vy < 0 ? y1 - Math.random() * 2 : y0 + Math.random() * 2) : y0 + Math.random() * (y1 - y0);
+  } while (insideBldg(x, y, z) && ++k < 30);
+  pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+}
+const wxGroup = new THREE.Group(); scene.add(wxGroup);
+let wxLayers = [], wxT = 0;
+function setWeather(key) {
+  for (const l of wxLayers) { wxGroup.remove(l.pts); l.pts.geometry.dispose(); l.pts.material.dispose(); }
+  wxLayers = (WEATHER[key] || []).map(c => {
+    const pos = new Float32Array(c.n * 3), ph = new Float32Array(c.n);
+    for (let i = 0; i < c.n; i++) { wxSpawn(pos, i, c, false); ph[i] = Math.random() * Math.PI * 2; }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: c.color, size: c.size, map: dotTex, transparent: true, opacity: c.opacity, depthWrite: false, blending: c.add ? THREE.AdditiveBlending : THREE.NormalBlending }));
+    pts.frustumCulled = false; wxGroup.add(pts);
+    return { c, pts, pos, ph };
+  });
+}
+function updateWeather(dt) {
+  wxT += dt;
+  for (const { c, pts, pos, ph } of wxLayers) {
+    const y0 = c.y0 ?? WXB.y0, y1 = c.y1 ?? WXB.y1;
+    for (let i = 0; i < c.n; i++) {
+      const j = i * 3, p = ph[i];
+      pos[j] += (c.drift + Math.sin(wxT * 1.1 + p) * c.sway) * dt;
+      pos[j + 1] += c.vy * (0.7 + 0.6 * ((p * 7.3) % 1)) * dt;
+      pos[j + 2] += Math.cos(wxT * 0.9 + p * 1.7) * c.sway * 0.6 * dt;
+      const x = pos[j], y = pos[j + 1], z = pos[j + 2];
+      if (y < y0 || y > y1 || insideBldg(x, y, z)) wxSpawn(pos, i, c, true);
+      else if (Math.abs(x) > WXB.x || Math.abs(z) > WXB.z) wxSpawn(pos, i, c, false);
+    }
+    pts.geometry.attributes.position.needsUpdate = true;
+  }
+}
+
+// 계절 장식: 겨울에는 지붕·벽 위에 쌓인 눈과 고드름, 봄에는 화분에 핀 꽃
+const DECO = {};
+{
+  const g1 = floors['1F'], wh = 4.2;
+  const snowMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
+  const iceMat = new THREE.MeshStandardMaterial({ color: 0xd8ecff, roughness: 0.1, transparent: true, opacity: 0.85 });
+  const win = new THREE.Group(); g1.add(win);
+  const snow = (w, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.16, d), snowMat); m.position.set(x, y, z); win.add(m); };
+  snow(W + 0.3, 0.4, 0, wh + 0.08, -D / 2); snow(0.4, D + 0.3, -W / 2, wh + 0.08, 0); snow(0.4, D + 0.3, W / 2, wh + 0.08, 0); // 벽 위
+  for (let i = -1; i <= 1; i++) { snow(0.32, D, i * W / 3, wh + 0.17, 0); snow(W, 0.32, 0, wh + 0.17, i * D / 3); }         // 천창 골조 위
+  for (let z = -D / 2 + 0.5; z < D / 2; z += 0.7) { // 오른쪽 벽 바깥 고드름
+    const len = 0.35 + Math.random() * 0.55, m = new THREE.Mesh(new THREE.ConeGeometry(0.07, len, 6), iceMat);
+    m.rotation.x = Math.PI; m.position.set(W / 2 + 0.12, wh - len / 2, z); win.add(m);
+  }
+  DECO.winter = win;
+  const spr = new THREE.Group(); g1.add(spr);
+  const petal = [0xffb3cf, 0xff8fb8, 0xfff0f5, 0xffe066].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
+  for (const [px, pz, top] of [[-4.2, 8.3, 1.4], [2.2, 8.3, 1.4], [-1.0, -1.2, 1.4]]) {
+    for (let k = 0; k < 14; k++) {
+      const a = Math.random() * Math.PI * 2, r = 0.3 + Math.random() * 0.35;
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.09 + Math.random() * 0.05, 8, 6), petal[k % 4]);
+      m.position.set(px + Math.cos(a) * r, top + Math.random() * 0.6, pz + Math.sin(a) * r); spr.add(m);
+    }
+  }
+  DECO.spring = spr;
+}
 
 // zone click → popup
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
@@ -331,8 +429,13 @@ function renderDeck() {
 function applySeason(key) {
   state.season = key; const s = SEASONS[key];
   $('temp').textContent = s.temp; $('alert').textContent = s.alert; $('kitList').innerHTML = s.kit.map(k => `<span>${k}</span>`).join('');
-  scene.background = new THREE.Color(0xcfe6fb).lerp(new THREE.Color(s.sky), 0.3);
-  sun.color.set(s.light); hemi.color.set(s.light);
+  scene.background = new THREE.Color(s.bg); $('stage').style.background = '#' + scene.background.getHexString();
+  scene.fog = new THREE.FogExp2(s.fog, s.fogD);
+  sun.color.set(s.light); sun.intensity = s.sunI; hemi.color.set(s.light); hemi.intensity = s.hemiI;
+  $('weatherFx').className = 'fx-' + key; $('board').className = 's-' + key;
+  if (deskSign) deskSign.textContent = `체감온도 ${s.temp} · ${s.short}`;
+  for (const [k, g] of Object.entries(DECO)) g.visible = k === key;
+  setWeather(key);
   document.querySelectorAll('#seasons button').forEach(b => b.classList.toggle('on', b.dataset.season === key));
   renderDeck();
 }
@@ -365,6 +468,7 @@ function tick() {
       if (k >= 1) { a.arrived = true; a.t = 0; arrive(a); }
     } else { a.t += dt; if (a.t >= a.hold) nextStep(a); }
   }
+  updateWeather(dt);
   controls.update(); renderer.render(scene, camera); labelRenderer.render(scene, camera);
   requestAnimationFrame(tick);
 }

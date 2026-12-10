@@ -110,4 +110,29 @@ export function ceilingLight(g, x, z, h) { box(g, 1.2, 0.06, 0.3, 0xfff7dd, x, h
 export function benchRow(g, x, z, ry, n = 3) { const s = grp(g, x, z, ry); for (let i = 0; i < n; i++) chair(s, i * 0.65 - (n - 1) * 0.325, 0, 0, PAL.fabricGreen); }
 export function cartons(g, x, z, n = 4) { for (let i = 0; i < n; i++) box(g, 0.5, 0.4, 0.5, PAL.amber, x + (i % 2) * 0.55, 0.2 + Math.floor(i / 2) * 0.42, z + Math.floor(i / 2) * 0.1 - (i % 2) * 0.05, rand() * 0.3); }
 export function trolley(g, x, z, ry) { const s = grp(g, x, z, ry); box(s, 0.9, 0.05, 0.55, PAL.steel, 0, 0.3, 0); box(s, 0.9, 0.05, 0.55, PAL.steel, 0, 0.8, 0); for (const [a, b] of [[-0.4, -0.22], [0.4, -0.22], [-0.4, 0.22], [0.4, 0.22]]) cyl(s, 0.02, 0.85, PAL.steel, a, 0.42, b, 6); box(s, 0.5, 0.3, 0.4, PAL.fabricBlue, 0, 0.47, 0); }
+export function stool(g, x, z, color = PAL.fabricOrange, h = 0.75) { cyl(g, 0.2, 0.07, color, x, h, z, 14); cyl(g, 0.03, h, PAL.steel, x, h / 2, z, 6); cyl(g, 0.18, 0.03, PAL.steel, x, 0.015, z, 12); }
+// 1인 휴식 부스: 3면 칸막이 + 1인 소파 + 사이드 테이블 + 독서등 + 충전 콘센트 (앞쪽이 열려 있음)
+export function privateBooth(g, x, z, ry = 0, color = PAL.fabricGreen) {
+  const s = grp(g, x, z, ry), w = 1.7, d = 1.6, h = 1.55;
+  box(s, w, 0.03, d, 0xeadfca, 0, 0.03, 0);                                  // 바닥 매트
+  box(s, w, h, 0.08, PAL.wood, 0, h / 2, -d / 2);                            // 뒤 칸막이
+  box(s, 0.08, h, d, PAL.wood, -w / 2, h / 2, 0); box(s, 0.08, h, d, PAL.wood, w / 2, h / 2, 0); // 옆 칸막이
+  box(s, w - 0.2, 0.9, 0.04, color, 0, 1.0, -d / 2 + 0.06);                  // 흡음 패널
+  armchair(s, -0.2, -0.25, 0, color);
+  cyl(s, 0.2, 0.04, PAL.wood, 0.55, 0.58, 0.25, 14); cyl(s, 0.03, 0.58, PAL.steel, 0.55, 0.29, 0.25, 6); // 사이드 테이블
+  cyl(s, 0.05, 0.1, PAL.white, 0.55, 0.65, 0.25, 10);                         // 컵
+  box(s, 0.24, 0.06, 0.12, 0xfff2c0, 0.4, 1.35, -d / 2 + 0.12, 0, { emissive: 0xfff2c0, emissiveIntensity: 1 }); // 독서등
+  box(s, 0.14, 0.08, 0.03, PAL.black, -0.6, 0.7, -d / 2 + 0.06);              // 충전 콘센트
+}
+// 1인 카운터: 벽을 보고 앉는 긴 테이블, 자리마다 반투명 칸막이
+export function soloCounter(g, x, z, ry = 0, seats = 4, gap = 1.25) {
+  const s = grp(g, x, z, ry), len = seats * gap;
+  box(s, len, 0.06, 0.6, PAL.wood, 0, 1.02, 0);
+  box(s, len, 1.0, 0.08, PAL.dark, 0, 0.5, -0.26);
+  for (let i = 0; i <= seats; i++) box(s, 0.04, 0.5, 0.6, 0xc9d6e6, -len / 2 + i * gap, 1.3, 0, 0, { transparent: true, opacity: 0.7 });
+  for (let i = 0; i < seats; i++) {
+    const cx = -len / 2 + gap / 2 + i * gap;
+    stool(s, cx, 0.6); box(s, 0.14, 0.06, 0.03, PAL.black, cx, 1.08, -0.24);
+  }
+}
 export const P = PAL;
