@@ -403,9 +403,10 @@ const $ = id => document.getElementById(id);
 function renderStats() { $('sVisit').textContent = state.stats.visit; $('sCheck').textContent = state.stats.check; $('sDonate').textContent = state.stats.donate; $('sLoop').textContent = state.stats.loop; }
 function renderShelf() { const el = $('shelfItems'); el.innerHTML = state.shelf.length ? state.shelf.map(x => `<span>${x}</span>`).join('') : '<span class="empty">아직 비어 있어요. 나눔 시민을 배치해 보세요.</span>'; }
 function badge(t) { if (state.badges.has(t)) return; state.badges.add(t); $('badgeList').innerHTML = [...state.badges].map(b => `<span>🏅 ${b}</span>`).join(''); }
+function scenarioTarget() { return state.split && fp.who ? fp.who : state.actors.at(-1); }
 function renderScenario(a) {
-  // 패널은 가장 최근에 배치한 캐릭터만 보여 준다. 먼저 출발한 캐릭터가 끝나도 덮어쓰지 않는다.
-  if (a !== state.actors.at(-1)) return;
+  // 패널은 1인칭 분할 중이면 지금 1인칭으로 보고 있는 캐릭터, 아니면 가장 최근에 배치한 캐릭터를 보여 준다.
+  if (!a || a !== scenarioTarget()) return;
   const li = a.steps.map((st, i) => `<li class="${i < a.i || a.done ? 'done' : i === a.i ? 'now' : ''}"><i></i><span>${st.t}</span></li>`).join('');
   $('scenarioBody').innerHTML = `<h4>${a.ch.ic} ${a.ch.name}</h4><div class="problem">⚠ ${a.ch.problem(a.season)}</div><ol>${li}</ol>${a.done ? `<div class="result">✓ ${a.ch.result}</div>` : ''}`;
 }
@@ -448,6 +449,7 @@ $('splitBtn').onclick = () => {
   state.split = !state.split;
   $('splitBtn').classList.toggle('on', state.split); stage.classList.toggle('split', state.split); $('fpView').hidden = !state.split;
   fp.who = undefined; $('fpMenu').hidden = true; resize();
+  if (!state.split) renderScenario(state.actors.at(-1)); // 분할을 끄면 다시 최근 캐릭터
 };
 window.sim = state;
 
@@ -486,6 +488,7 @@ function renderFirstPerson(x, w, h, dt) {
     $('fpTag').textContent = (a ? `1인칭 시점 · ${a.ch.ic} ${a.ch.name}` : '1인칭 시점') + (active.length > 1 ? ' ▾' : '');
     $('fpTag').title = active.length > 1 ? '눌러서 다른 캐릭터의 시점으로 바꿀 수 있어요' : '';
     $('fpEmpty').hidden = !!a;
+    renderScenario(a); // 시나리오 패널도 보고 있는 캐릭터로 전환
     if (!$('fpMenu').hidden) renderFpMenu();
   }
   if (a) {
