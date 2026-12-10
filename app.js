@@ -37,7 +37,7 @@ const SEASONS = {
 
 // scenario steps: {z: zone id, t: text, fx: side effect}
 const CHARS = {
-  worker: { ic: '👷', name: '트램 공사 노동자', color: 0xff8a3d, tag: '쉼터', sub: '체감온도 34℃, 휴식 의무 20분인데 쉴 곳이 없다',
+  worker: { ic: '👷', name: '트램 공사 노동자', color: 0xff8a3d, hardhat: true, tag: '쉼터', sub: '체감온도 34℃, 휴식 의무 20분인데 쉴 곳이 없다',
     problem: s => s === 'winter' ? '한파 속 야간 작업. 손이 얼고 쉴 실내가 없다.' : s === 'autumn' ? '갑작스런 비. 젖은 채로 쉴 곳이 없다.' : '체감온도 34℃. 2시간마다 20분 휴식이 의무지만 공사장에 쉴 그늘이 없다.',
     steps: s => [
       { z: 'entry', t: '건물 앞 쉼터 안내판을 보고 들어온다 (출입 등록 없음)' },
@@ -250,6 +250,15 @@ function makeActor(ch) {
   body.position.y = 0.9; body.castShadow = true; inner.add(body);
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffe0c2, transparent: true }));
   head.position.y = 1.85; head.castShadow = true; inner.add(head);
+  if (ch.hardhat) { // 공사장 안전모: 노란 돔 + 챙 + 가운데 줄
+    const hatMat = new THREE.MeshStandardMaterial({ color: 0xffc400, roughness: 0.35, transparent: true });
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.37, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), hatMat);
+    dome.position.y = 1.93; dome.castShadow = true; inner.add(dome);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.04, 24), hatMat);
+    brim.position.y = 1.94; brim.castShadow = true; inner.add(brim);
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.72), hatMat);
+    ridge.position.y = 2.26; ridge.castShadow = true; inner.add(ridge);
+  }
   const el = document.createElement('div'); el.className = 'clabel'; el.innerHTML = `${ch.ic} ${ch.name} <span class="pb">⚠</span>`;
   const lo = new CSS2DObject(el); lo.position.y = 2.5; inner.add(lo);
   g.userData = { label: el, body, head, inner, ch, ghost: false, base: `${ch.ic} ${ch.name} <span class="pb">⚠</span>` };
@@ -260,8 +269,8 @@ function updateGhost(a) {
   const u = a.actor.userData, onF = a.actor.position.y === FLOOR_Y['1F'] ? '1F' : 'B1';
   const hidden = !floors[onF].visible;
   a.actor.visible = true;
-  if (hidden) { u.inner.position.y = FLOOR_Y[onF === '1F' ? 'B1' : '1F'] - FLOOR_Y[onF]; u.body.material.opacity = u.head.material.opacity = 0.3; u.body.castShadow = u.head.castShadow = false; }
-  else { u.inner.position.y = 0; u.body.material.opacity = u.head.material.opacity = 1; u.body.castShadow = u.head.castShadow = true; }
+  u.inner.position.y = hidden ? FLOOR_Y[onF === '1F' ? 'B1' : '1F'] - FLOOR_Y[onF] : 0;
+  u.inner.traverse(m => { if (m.isMesh) { m.material.opacity = hidden ? 0.3 : 1; m.castShadow = !hidden; } });
   if (hidden !== u.ghost) { u.ghost = hidden; if (!a.done) u.label.innerHTML = hidden ? `${u.base} <span class="where">${onF}에 있음</span>` : u.base; }
 }
 function runScenario(key) {
