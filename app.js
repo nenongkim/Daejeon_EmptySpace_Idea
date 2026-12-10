@@ -29,15 +29,15 @@ const ZONES = [
 ];
 
 const SEASONS = {
-  spring: { label: '봄',  temp: '18℃', alert: '꽃가루 농도 높음 · 미세먼지 나쁨', sky: 0xf2f7ff, light: 0xfff3f6, kit: ['KF94 마스크', '물티슈', '손수건'], chars: ['rider', 'buyer', 'seller', 'donor'] },
-  summer: { label: '여름', temp: '34℃', alert: '폭염경보 · 체감온도 33℃ 이상, 2시간마다 20분 휴식 의무', sky: 0xfff4e0, light: 0xfff0d0, kit: ['쿨링팩', '쿨토시', '넥쿨러', '얼음물', '이온음료', '포도당 캔디', '선크림'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
-  autumn: { label: '가을', temp: '9℃',  alert: '큰 일교차 · 오후 강한 비', sky: 0xf6efe4, light: 0xffe9cc, kit: ['우비', '얇은 담요', '따뜻한 차'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor'] },
-  winter: { label: '겨울', temp: '-8℃', alert: '한파경보 · 한랭질환 주의', sky: 0xe8eef8, light: 0xdfe8ff, kit: ['핫팩', '넥워머', '장갑', '따뜻한 음료'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
+  spring: { label: '봄',  temp: '18℃', alert: '꽃가루 농도 높음 · 미세먼지 나쁨', sign: '체감온도 18℃ · 미세먼지 나쁨', sky: 0xf2f7ff, light: 0xfff3f6, kit: ['KF94 마스크', '물티슈', '손수건'], chars: ['rider', 'buyer', 'seller', 'donor'] },
+  summer: { label: '여름', temp: '34℃', alert: '폭염경보 · 체감온도 33℃ 이상, 2시간마다 20분 휴식 의무', sign: '체감온도 34℃ · 폭염경보', sky: 0xfff4e0, light: 0xfff0d0, kit: ['쿨링팩', '쿨토시', '넥쿨러', '얼음물', '이온음료', '포도당 캔디', '선크림'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
+  autumn: { label: '가을', temp: '9℃',  alert: '큰 일교차 · 오후 강한 비', sign: '체감온도 9℃ · 큰 일교차·비', sky: 0xf6efe4, light: 0xffe9cc, kit: ['우비', '얇은 담요', '따뜻한 차'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor'] },
+  winter: { label: '겨울', temp: '-8℃', alert: '한파경보 · 한랭질환 주의', sign: '체감온도 -8℃ · 한파경보', sky: 0xe8eef8, light: 0xdfe8ff, kit: ['핫팩', '넥워머', '장갑', '따뜻한 음료'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
 };
 
 // scenario steps: {z: zone id, t: text, fx: side effect}
 const CHARS = {
-  worker: { ic: '👷', name: '트램 공사 노동자', color: 0xff8a3d, hardhat: true, tag: '쉼터', sub: '체감온도 34℃, 휴식 의무 20분인데 쉴 곳이 없다',
+  worker: { ic: '👷', name: '트램 공사 노동자', color: 0xff8a3d, hardhat: true, tag: '쉼터', sub: s => s === 'winter' ? '한파 속 야간 작업, 쉴 실내가 없다' : s === 'autumn' ? '갑작스런 비, 젖은 채로 쉴 곳이 없다' : s === 'summer' ? '체감온도 34℃, 휴식 의무 20분인데 쉴 곳이 없다' : '공사장 근처에 쉴 곳이 없다',
     problem: s => s === 'winter' ? '한파 속 야간 작업. 손이 얼고 쉴 실내가 없다.' : s === 'autumn' ? '갑작스런 비. 젖은 채로 쉴 곳이 없다.' : '체감온도 34℃. 2시간마다 20분 휴식이 의무지만 공사장에 쉴 그늘이 없다.',
     steps: s => [
       { z: 'entry', t: '건물 앞 쉼터 안내판을 보고 들어온다 (출입 등록 없음)' },
@@ -190,7 +190,7 @@ const FURNISH = {
     F.shelfUnit(g, z.x - 2.0, z.z + 1.6, Math.PI, 2.2); F.cartons(g, z.x + 1.6, z.z + 1.2, 3);
     F.signBoard(g, z.x + 3.3, z.z, Math.PI / 2, '나눔 선반 · 자유롭게', F.P.amber, 1.4);
   },
-  desk(g, z) { F.counter(g, z.x, z.z, 3.2); F.monitor(g, z.x - 0.8, z.z - 0.1, 0, 1.03); F.chair(g, z.x - 0.8, z.z - 0.9, 0); F.signBoard(g, z.x + 2.4, z.z, 0, '체감온도 34℃ · 폭염경보', F.P.red, 1.8); },
+  desk(g, z) { F.counter(g, z.x, z.z, 3.2); F.monitor(g, z.x - 0.8, z.z - 0.1, 0, 1.03); F.chair(g, z.x - 0.8, z.z - 0.9, 0); deskSign = F.signBoard(g, z.x + 2.4, z.z, 0, SEASONS.summer.sign, F.P.red, 1.8); },
   elev1(g, z) { F.elevator(g, z.x + 0.6, z.z + 0.3, 2.4, 2.2, Math.PI); F.stairs(g, z.x - 1.9, z.z + 1.0, Math.PI, 6); },
   elev0(g, z) { F.benchRow(g, z.x + 1.2, z.z + 1.2, 0, 3); F.plant(g, z.x + 2.2, z.z - 1.0); },
   recv(g, z) {
@@ -212,6 +212,7 @@ const FURNISH = {
   },
   store(g, z) { F.shelfUnit(g, z.x - 1.8, z.z - 1.9, 0, 2.6); F.shelfUnit(g, z.x + 1.2, z.z - 1.9, 0, 2.6); F.shelfUnit(g, z.x - 1.8, z.z + 1.7, Math.PI, 2.6); F.cartons(g, z.x + 1.0, z.z + 1.2, 6); },
 };
+let deskSign; // 안내 데스크 표지판 (계절마다 문구가 바뀜)
 const RUG = { sh: 0xd6e2f7, tr: 0xd3ece4, ci: 0xf7e8cc, gy: 0xe4e7ec };
 for (const z of ZONES) {
   const g = floors[z.floor];
@@ -280,7 +281,7 @@ function runScenario(key) {
   const actor = makeActor(ch);
   actor.position.copy(zonePos('entry')); actor.position.z += 2.5;
   scene.add(actor);
-  const a = { key, ch, steps, i: -1, actor, t: 0, from: actor.position.clone(), to: actor.position.clone(), hold: 0, done: false, log: [] };
+  const a = { key, ch, season: s, steps, i: -1, actor, t: 0, from: actor.position.clone(), to: actor.position.clone(), hold: 0, done: false, log: [] };
   state.actors.push(a);
   renderScenario(a);
   nextStep(a);
@@ -306,7 +307,7 @@ function arrive(a) {
 }
 function applyFx(a, st) {
   const S = state.stats;
-  if (st.fx === 'rest') { S.visit++; if (a.key === 'worker' && state.season === 'summer') { state.workerRests++; if (state.workerRests >= 2) badge('휴식 의무 이행 (2시간마다 20분)'); } }
+  if (st.fx === 'rest') { S.visit++; if (a.key === 'worker' && a.season === 'summer') { state.workerRests++; if (state.workerRests >= 2) badge('휴식 의무 이행 (2시간마다 20분)'); } }
   if (st.fx === 'check') S.check++;
   if (st.fx === 'donate') S.donate++;
   if (st.fx === 'stock') { state.shelf.push(...st.items); renderShelf(); badge('첫 나눔 → 선반 진열'); }
@@ -338,18 +339,21 @@ function renderStats() { $('sVisit').textContent = state.stats.visit; $('sCheck'
 function renderShelf() { const el = $('shelfItems'); el.innerHTML = state.shelf.length ? state.shelf.map(x => `<span>${x}</span>`).join('') : '<span class="empty">아직 비어 있어요. 나눔 시민을 배치해 보세요.</span>'; }
 function badge(t) { if (state.badges.has(t)) return; state.badges.add(t); $('badgeList').innerHTML = [...state.badges].map(b => `<span>🏅 ${b}</span>`).join(''); }
 function renderScenario(a) {
-  const cur = state.actors.at(-1); if (a !== cur && !a.done) return;
+  // 패널은 가장 최근에 배치한 캐릭터만 보여 준다. 먼저 출발한 캐릭터가 끝나도 덮어쓰지 않는다.
+  if (a !== state.actors.at(-1)) return;
   const li = a.steps.map((st, i) => `<li class="${i < a.i || a.done ? 'done' : i === a.i ? 'now' : ''}"><i></i><span>${st.t}</span></li>`).join('');
-  $('scenarioBody').innerHTML = `<h4>${a.ch.ic} ${a.ch.name}</h4><div class="problem">⚠ ${a.ch.problem(state.season)}</div><ol>${li}</ol>${a.done ? `<div class="result">✓ ${a.ch.result}</div>` : ''}`;
+  $('scenarioBody').innerHTML = `<h4>${a.ch.ic} ${a.ch.name}</h4><div class="problem">⚠ ${a.ch.problem(a.season)}</div><ol>${li}</ol>${a.done ? `<div class="result">✓ ${a.ch.result}</div>` : ''}`;
 }
 function renderDeck() {
   const allowed = SEASONS[state.season].chars;
-  $('deck').innerHTML = Object.entries(CHARS).map(([k, c]) => `<button class="card" data-key="${k}" ${allowed.includes(k) ? '' : 'disabled title="이 계절에는 등장하지 않아요"'}><div class="ic">${c.ic}</div><b>${c.name}</b><small>${c.sub}</small><span class="tag">${c.tag}</span></button>`).join('');
+  $('deck').innerHTML = Object.entries(CHARS).map(([k, c]) => `<button class="card" data-key="${k}" ${allowed.includes(k) ? '' : 'disabled title="이 계절에는 등장하지 않아요"'}><div class="ic">${c.ic}</div><b>${c.name}</b><small>${typeof c.sub === 'function' ? c.sub(state.season) : c.sub}</small><span class="tag">${c.tag}</span></button>`).join('');
+  // 계절을 바꿔 카드를 다시 그려도, 아직 화면에 있는 캐릭터의 카드는 진행 중(busy) 표시를 유지한다
+  for (const a of state.actors) $('deck').querySelector(`.card[data-key="${a.key}"]`)?.classList.add('busy');
   $('deck').querySelectorAll('.card').forEach(b => b.onclick = () => { if (b.classList.contains('busy')) return; b.classList.add('busy'); runScenario(b.dataset.key); });
 }
 function applySeason(key) {
   state.season = key; const s = SEASONS[key];
-  $('temp').textContent = s.temp; $('alert').textContent = s.alert; $('kitList').innerHTML = s.kit.map(k => `<span>${k}</span>`).join('');
+  $('temp').textContent = s.temp; deskSign.textContent = s.sign; $('alert').textContent = s.alert; $('kitList').innerHTML = s.kit.map(k => `<span>${k}</span>`).join('');
   scene.background = new THREE.Color(0xcfe6fb).lerp(new THREE.Color(s.sky), 0.3);
   sun.color.set(s.light); hemi.color.set(s.light);
   document.querySelectorAll('#seasons button').forEach(b => b.classList.toggle('on', b.dataset.season === key));
