@@ -58,12 +58,35 @@ export function plant(g, x, z, big = false) {
 export function waterDispenser(g, x, z) { box(g, 0.4, 1.0, 0.4, PAL.white, x, 0.5, z); cyl(g, 0.17, 0.45, PAL.water, x, 1.22, z, 12); }
 export function laptop(g, x, z, ry = 0, y = 0.78) { const s = grp(g, x, z, ry); s.position.y = y; box(s, 0.38, 0.02, 0.26, PAL.steel, 0, 0.01, 0); box(s, 0.38, 0.26, 0.02, PAL.screen, 0, 0.14, -0.13, 0); }
 export function monitor(g, x, z, ry = 0, y = 0.78) { const s = grp(g, x, z, ry); s.position.y = y; cyl(s, 0.1, 0.04, PAL.steel, 0, 0.02, 0, 10); box(s, 0.03, 0.2, 0.03, PAL.steel, 0, 0.14, 0); box(s, 0.6, 0.36, 0.03, PAL.screen, 0, 0.4, 0); }
+// 튼튼한 스틸 선반: 굵은 기둥 4개, 바닥 받침, 뒤판·옆판, 두꺼운 선반판과 앞 보강대, 상판
 export function shelfUnit(g, x, z, ry = 0, w = 2.0, items = true) {
-  const s = grp(g, x, z, ry);
-  box(s, 0.06, 1.8, 0.45, PAL.dark, -w / 2, 0.9, 0); box(s, 0.06, 1.8, 0.45, PAL.dark, w / 2, 0.9, 0);
-  for (const y of [0.3, 0.8, 1.3]) { box(s, w, 0.04, 0.45, PAL.wood, 0, y, 0);
-    if (items) for (let i = 0; i < 4; i++) { const c = [PAL.amber, PAL.fabricBlue, PAL.yellow, PAL.white, PAL.fabricGreen][Math.floor(rand() * 5)]; box(s, 0.3 + rand() * 0.12, 0.22 + rand() * 0.2, 0.3, c, -w / 2 + 0.3 + i * (w - 0.5) / 3.3, y + 0.17, 0); } }
+  const s = grp(g, x, z, ry), d = 0.56, H = 2.0, frame = 0x3f4856, panel = 0x9aa4b1, board = 0xc9cfd6;
+  for (const px of [-w / 2, w / 2]) for (const pz of [-d / 2 + 0.04, d / 2 - 0.04]) box(s, 0.09, H, 0.09, frame, px, H / 2, pz);
+  box(s, w + 0.1, 0.14, d, frame, 0, 0.07, 0);                                      // 바닥 받침
+  box(s, w + 0.1, 0.07, d, frame, 0, H, 0);                                         // 상판
+  box(s, w, H - 0.1, 0.03, panel, 0, H / 2, -d / 2 + 0.02);                         // 뒤판
+  for (const px of [-w / 2, w / 2]) box(s, 0.03, H - 0.1, d - 0.1, panel, px, H / 2, 0); // 옆판
+  for (const y of [0.14, 0.6, 1.06, 1.52]) {
+    if (y > 0.2) { box(s, w, 0.05, d - 0.04, board, 0, y, 0); box(s, w, 0.09, 0.04, PAL.amber, 0, y - 0.02, d / 2 - 0.02); } // 선반판 + 앞 보강대
+    if (items) for (let i = 0; i < 4; i++) {
+      const c = [PAL.amber, PAL.fabricBlue, PAL.yellow, PAL.white, PAL.fabricGreen][Math.floor(rand() * 5)], h = 0.2 + rand() * 0.16;
+      box(s, 0.3 + rand() * 0.12, h, 0.32, c, -w / 2 + 0.3 + i * (w - 0.5) / 3.3, y + 0.03 + h / 2, 0);
+    }
+  }
   return s;
+}
+// 가벽: (x1,z1)→(x2,z2) 직선. 아래는 단단한 벽, 위는 반투명 유리라 안이 보인다. gaps: 시작점에서 잰 [문 시작, 문 끝] 거리(m)
+export function partition(g, x1, z1, x2, z2, h = 2.4, gaps = []) {
+  const len = Math.hypot(x2 - x1, z2 - z1), s = grp(g, x1, z1, Math.atan2(-(z2 - z1), x2 - x1)), solid = 1.1;
+  const cuts = [0, ...gaps.flat(), len], wallC = 0xe9e4da, frosted = { transparent: true, opacity: 0.4, roughness: 0.15 };
+  for (let i = 0; i < cuts.length; i += 2) {
+    const a = cuts[i], b = cuts[i + 1], m = (a + b) / 2, l = b - a; if (l <= 0.01) continue;
+    box(s, l, solid, 0.14, wallC, m, solid / 2, 0);                                  // 아래 벽
+    box(s, l, h - solid, 0.05, 0xdfe8f2, m, solid + (h - solid) / 2, 0, 0, frosted); // 위 반투명 유리
+    box(s, l, 0.06, 0.16, PAL.steel, m, solid, 0); box(s, l, 0.07, 0.16, PAL.steel, m, h, 0);
+    for (let p = a; p <= b + 0.001; p += Math.max(1.2, l / Math.ceil(l / 1.5))) box(s, 0.07, h, 0.16, PAL.steel, Math.min(p, b), h / 2, 0);
+  }
+  for (const [a, b] of gaps) box(s, b - a, h - 2.1, 0.14, wallC, (a + b) / 2, 2.1 + (h - 2.1) / 2, 0); // 문 위 상인방
 }
 export function lockerBank(g, x, z, ry = 0, cols = 5, rows = 3) {
   const s = grp(g, x, z, ry); const cw = 0.45, ch = 0.5;
@@ -153,41 +176,5 @@ export function beanbag(g, x, z, ry = 0, color = PAL.fabricOrange) {
   for (const [py, pz, sx, sy, sz] of [[0.26, 0, 1, 0.55, 1], [0.46, -0.24, 0.85, 0.6, 0.45]]) {
     const o = new THREE.Mesh(geo, m); o.position.set(0, py, pz); o.scale.set(sx, sy, sz); o.castShadow = o.receiveShadow = true; s.add(o);
   }
-}
-// 은행 창구식 안내 데스크: 창구 2개(직원 최대 2명), 유리 칸막이, 번호 호출 화면, 번호표 발급기
-// 로컬 -z 쪽이 방문객, +z 쪽이 직원 공간
-export function bankDesk(g, x, z, ry = 0) {
-  const s = grp(g, x, z, ry), L = 5.0, glassO = { transparent: true, opacity: 0.32, roughness: 0.1 };
-  const label = (text, px, py, pz, cls = 'sign') => { const el = document.createElement('div'); el.className = cls; el.textContent = text; const o = new CSS2DObject(el); o.position.set(px, py, pz); s.add(o); return el; };
-  // 카운터 본체
-  box(s, L, 1.05, 0.8, PAL.white, 0, 0.525, 0);
-  box(s, L + 0.1, 0.06, 0.9, PAL.wood, 0, 1.08, 0);
-  box(s, L, 0.2, 0.04, PAL.blue, 0, 0.82, -0.42); box(s, L, 0.05, 0.04, PAL.amber, 0, 0.64, -0.42);
-  // 유리 칸막이(아래 대화 틈) + 기둥
-  box(s, L, 0.68, 0.03, PAL.glass, 0, 1.58, -0.12, 0, glassO);
-  box(s, L + 0.1, 0.05, 0.08, PAL.steel, 0, 1.93, -0.12);
-  for (const px of [-L / 2, 0, L / 2]) box(s, 0.06, 0.82, 0.08, PAL.steel, px, 1.52, -0.12);
-  box(s, 0.05, 0.8, 0.8, PAL.glass, 0, 1.5, 0.25, 0, glassO);                     // 두 창구 사이 칸막이
-  // 창구 2개: 번호판, 직원 모니터·의자, 방문객 의자, 서류 트레이
-  for (let i = 0; i < 2; i++) {
-    const cx = (i - 0.5) * L / 2;
-    box(s, 0.7, 0.22, 0.04, PAL.blue, cx, 2.1, -0.12, 0, { emissive: PAL.blue, emissiveIntensity: 0.6 });
-    label(`${i + 1}번 창구`, cx, 2.1, -0.16);
-    monitor(s, cx + 0.35, 0.25, Math.PI, 1.11); box(s, 0.45, 0.02, 0.15, PAL.black, cx + 0.3, 1.12, 0.05);
-    chair(s, cx, 0.95, Math.PI, PAL.fabricBlue);
-    chair(s, cx, -0.9, 0, PAL.white);
-    box(s, 0.35, 0.05, 0.25, PAL.steel, cx - 0.6, 1.13, -0.3);
-  }
-  // 직원 공간 울타리: 반투명 뒷벽 + 옆벽 (직원 2명 자리만)
-  box(s, L + 0.2, 2.2, 0.08, 0xe4ecf7, 0, 1.1, 1.6, 0, { transparent: true, opacity: 0.35, roughness: 0.2 });
-  box(s, 0.08, 1.3, 1.6, 0xe4ecf7, -L / 2 - 0.05, 0.65, 0.8, 0, { transparent: true, opacity: 0.5 });
-  box(s, 0.08, 1.3, 1.6, 0xe4ecf7, L / 2 + 0.05, 0.65, 0.8, 0, { transparent: true, opacity: 0.5 });
-  box(s, L, 0.42, 0.06, PAL.blue, 0, 2.45, 1.6);                                  // 상단 안내 띠
-  // 번호 호출 화면 (빨간 숫자 표시)
-  box(s, 1.1, 0.42, 0.06, PAL.screen, 0, 2.5, -0.12);
-  for (let i = 0; i < 3; i++) box(s, 0.2, 0.26, 0.02, PAL.red, -0.3 + i * 0.3, 2.5, -0.16, 0, { emissive: PAL.red, emissiveIntensity: 1.2 });
-  // 번호표 발급기
-  box(s, 0.45, 1.25, 0.4, PAL.white, L / 2 + 0.7, 0.625, -0.7); box(s, 0.32, 0.24, 0.03, PAL.screen, L / 2 + 0.7, 1.05, -0.91, 0, { emissive: 0x2457C5, emissiveIntensity: 0.4 });
-  box(s, 0.2, 0.03, 0.03, PAL.red, L / 2 + 0.7, 0.8, -0.91);
 }
 export const P = PAL;
