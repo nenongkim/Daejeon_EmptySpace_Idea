@@ -236,7 +236,8 @@ renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, 
 renderer.domElement.addEventListener('pointerup', e => {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
   const r = renderer.domElement.getBoundingClientRect();
-  ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  const mw = mainWidth(r.width); if (e.clientX - r.left > mw) return; // 1인칭 영역 클릭은 무시
+  ptr.set(((e.clientX - r.left) / mw) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ptr, camera);
   const hit = ray.intersectObjects(zoneMeshes.filter(m => m.parent.visible))[0];
   if (hit) { const z = hit.object.userData.zone; document.getElementById('popupTitle').textContent = `${z.floor} · ${z.name}`; document.getElementById('popupBody').textContent = z.desc; document.getElementById('popup').hidden = false; }
@@ -365,14 +366,52 @@ function resetSim() {
   $('scenarioBody').innerHTML = '<p class="empty">아래 카드에서 이용자를 골라 배치하면 문제 상황과 해결 과정이 재생돼요.</p>';
 }
 $('reset').onclick = resetSim;
+$('splitBtn').onclick = () => {
+  state.split = !state.split;
+  $('splitBtn').classList.toggle('on', state.split); stage.classList.toggle('split', state.split); $('fpView').hidden = !state.split;
+  fp.who = undefined; resize();
+};
 window.sim = state;
 
 // ---------------------------------------------------------------- loop
-function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h); labelRenderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+// split view: main overview on the left 2/3, first-person camera on the right 1/3
+function mainWidth(w) { return state.split ? Math.round(w * 2 / 3) : w; }
+const fpCam = new THREE.PerspectiveCamera(72, 1, 0.1, 200);
+const fp = { dir: new THREE.Vector3(0, 0, -1), who: undefined };
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight, mw = mainWidth(w);
+  renderer.setSize(w, h); labelRenderer.setSize(mw, h);
+  camera.aspect = mw / h; camera.updateProjectionMatrix();
+  fpCam.aspect = Math.max(w - mw, 1) / h; fpCam.updateProjectionMatrix();
+}
+function renderFirstPerson(x, w, h, dt) {
+  const a = state.actors.filter(x => !x.done).at(-1);
+  if (fp.who !== a) { // 따라가는 캐릭터가 바뀌면 안내 문구 갱신
+    fp.who = a;
+    $('fpTag').textContent = a ? `1인칭 시점 · ${a.ch.ic} ${a.ch.name}` : '1인칭 시점';
+    $('fpEmpty').hidden = !!a;
+  }
+  if (a) {
+    const d = new THREE.Vector3().subVectors(a.to, a.from); d.y = 0;
+    if (d.lengthSq() > 1e-4) fp.dir.lerp(d.normalize(), Math.min(1, dt * 5)).normalize();
+    const p = a.actor.position;
+    fpCam.position.set(p.x, p.y + 1.75, p.z).addScaledVector(fp.dir, 0.4);
+    fpCam.lookAt(fpCam.position.x + fp.dir.x, fpCam.position.y - 0.12, fpCam.position.z + fp.dir.z);
+  } else { // 대기 화면: 주출입구에서 아트리움 안쪽을 바라본다
+    const e = zonePos('entry'); fpCam.position.set(e.x, e.y + 1.7, e.z - 1.2); fpCam.lookAt(e.x - 1.5, e.y + 1.3, e.z - 8);
+  }
+  // 1인칭 화면에서는 층 필터와 상관없이 현재 층을 보이게 하고, 자기 몸은 숨긴다
+  const vis = { '1F': floors['1F'].visible, B1: floors.B1.visible };
+  floors['1F'].visible = floors.B1.visible = true;
+  if (a) a.actor.visible = false;
+  renderer.setViewport(x, 0, w, h); renderer.setScissor(x, 0, w, h); renderer.render(scene, fpCam);
+  floors['1F'].visible = vis['1F']; floors.B1.visible = vis.B1;
+  if (a) a.actor.visible = true;
+}
 addEventListener('resize', resize); new ResizeObserver(resize).observe(stage); resize();
 const clock = new THREE.Clock();
 function tick() {
-  const dt = Math.min(clock.getDelta(), 0.05) * state.speed;
+  const raw = Math.min(clock.getDelta(), 0.05), dt = raw * state.speed;
   for (const a of state.actors) {
     if (a.done) continue;
     updateGhost(a);
@@ -384,7 +423,15 @@ function tick() {
       if (k >= 1) { a.arrived = true; a.t = 0; arrive(a); }
     } else { a.t += dt; if (a.t >= a.hold) nextStep(a); }
   }
-  controls.update(); renderer.render(scene, camera); labelRenderer.render(scene, camera);
+  controls.update();
+  if (state.split) {
+    const w = stage.clientWidth, h = stage.clientHeight, mw = mainWidth(w);
+    renderer.setScissorTest(true);
+    renderer.setViewport(0, 0, mw, h); renderer.setScissor(0, 0, mw, h); renderer.render(scene, camera);
+    renderFirstPerson(mw, w - mw, h, raw);
+    renderer.setScissorTest(false);
+  } else { renderer.setViewport(0, 0, stage.clientWidth, stage.clientHeight); renderer.render(scene, camera); }
+  labelRenderer.render(scene, camera);
   requestAnimationFrame(tick);
 }
 applySeason('summer'); applyFloor('all'); renderStats(); renderShelf(); tick();

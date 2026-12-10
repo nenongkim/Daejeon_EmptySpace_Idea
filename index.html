@@ -31,6 +31,7 @@
     <button data-speed="2">2배속</button>
   </div>
   <div class="floors">
+    <button id="splitBtn" title="오른쪽 3분의 1에 가장 최근에 배치한 캐릭터의 1인칭 시점을 보여 줘요">👁 1인칭 분할</button>
     <button id="reset" title="통계·나눔 선반·배지를 비우고 진행 중인 캐릭터를 내보내요">↺ 초기화</button>
   </div>
 </header>
@@ -42,6 +43,10 @@
     </div>
     <div id="kit"><div class="label">오늘의 키트</div><div id="kitList"></div></div>
     <div id="hint">구역을 클릭하면 역할을 볼 수 있어요 · 드래그로 회전, 휠로 확대</div>
+    <div id="fpView" hidden>
+      <div class="fpTag" id="fpTag">1인칭 시점</div>
+      <div class="fpEmpty" id="fpEmpty">아래 카드에서 이용자를 배치하면<br>그 캐릭터의 눈으로 볼 수 있어요</div>
+    </div>
   </div>
 
   <aside id="panel">
