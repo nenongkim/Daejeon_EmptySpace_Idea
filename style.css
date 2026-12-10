@@ -39,6 +39,12 @@ main{display:grid;grid-template-columns:1fr 340px;min-height:0}
 #board.s-summer .temp{color:#ffd23f}
 #board.s-summer .alert{color:#ffe28a;font-weight:700}
 #board.s-autumn .temp{color:#ffc27a}
+/* 가을 일교차 막대: 아침 ── ● ── 낮 */
+#cycle{margin-top:8px}
+.cyc-now{font-size:12px;font-weight:700;color:#ffe0b0;margin-bottom:4px}
+.cyc-bar{display:flex;align-items:center;gap:6px;font-size:11px;color:#c9d4ea;white-space:nowrap}
+.cyc-bar i{position:relative;flex:1;min-width:70px;height:6px;border-radius:3px;background:linear-gradient(90deg,#7fb2ff,#ffb347)}
+.cyc-bar b{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff}
 #board.s-winter .temp{color:#8fd0ff}
 #board.s-winter .alert{color:#b8e0ff;font-weight:700}
 

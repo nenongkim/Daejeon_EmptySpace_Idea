@@ -32,7 +32,12 @@ const SEASONS = {
   // bg: 하늘색, fog/fogD: 안개(꽃가루 뿌연 공기·한파 냉기), sunI/hemiI: 빛 세기, short: 안내 데스크 표지판 문구
   spring: { label: '봄',  temp: '18℃', alert: '꽃가루 농도 매우 높음 · 미세먼지 나쁨', short: '꽃가루 매우 높음', bg: 0xeee9c6, fog: 0xece2a6, fogD: 0.006, light: 0xfff3c8, sunI: 2.2, hemiI: 1.1, kit: ['KF94 마스크', '보호 안경', '물티슈', '손수건'], chars: ['rider', 'buyer', 'seller', 'donor'] },
   summer: { label: '여름', temp: '34℃', alert: '폭염경보 · 체감온도 33℃ 이상, 2시간마다 20분 휴식 의무', short: '폭염경보', bg: 0x6fbcff, fog: 0xd6ecff, fogD: 0.003, light: 0xfffbea, sunI: 3.6, hemiI: 1.25, kit: ['쿨링팩', '쿨토시', '넥쿨러', '얼음물', '이온음료', '포도당 캔디', '선크림'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
-  autumn: { label: '가을', temp: '9℃',  alert: '큰 일교차 · 오후 강한 비', short: '큰 일교차', bg: 0xf0d6ad, fog: 0xf0d6ad, fogD: 0.005, light: 0xffe2b8, sunI: 2.2, hemiI: 1.1, kit: ['우비', '얇은 담요', '따뜻한 차'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor'] },
+  // cycle: 배경이 아침(a)↔낮(b)을 period초마다 오가며 일교차를 보여준다
+  autumn: { label: '가을', temp: '3~19℃', alert: '일교차 16℃ · 오후 강한 비', short: '일교차 16℃', bg: 0xf0d6ad, fog: 0xf0d6ad, fogD: 0.005, light: 0xffe2b8, sunI: 2.2, hemiI: 1.1,
+    cycle: { period: 16,
+      a: { name: '아침', icon: '🌫️', t: 3,  bg: 0x9fb2c6, fog: 0xcad5e0, fogD: 0.013, light: 0xc9d8ff, sunI: 1.1, hemiI: 0.85, sun: [-30, 10, 10] },
+      b: { name: '낮',   icon: '☀️', t: 19, bg: 0xf4c784, fog: 0xf2d3a4, fogD: 0.004, light: 0xffd79a, sunI: 2.9, hemiI: 1.2,  sun: [18, 40, 12] } },
+    kit: ['우비', '얇은 담요', '따뜻한 차'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor'] },
   winter: { label: '겨울', temp: '-8℃', alert: '한파경보 · 한랭질환 주의', short: '한파경보', bg: 0xaebdd2, fog: 0xe2eaf5, fogD: 0.017, light: 0xcfe0ff, sunI: 1.3, hemiI: 1.0, kit: ['핫팩', '넥워머', '장갑', '따뜻한 음료'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
 };
 // 건물 바깥 날씨 입자. 실내에는 들어오지 않는다(쉼터 안은 깨끗하고 쾌적하다는 대비).
@@ -474,6 +479,26 @@ function renderDeck() {
   $('deck').innerHTML = Object.entries(CHARS).map(([k, c]) => `<button class="card" data-key="${k}" ${allowed.includes(k) ? '' : 'disabled title="이 계절에는 등장하지 않아요"'}><div class="ic">${c.ic}</div><b>${c.name}</b><small>${c.sub}</small><span class="tag">${c.tag}</span></button>`).join('');
   $('deck').querySelectorAll('.card').forEach(b => b.onclick = () => { if (b.classList.contains('busy')) return; b.classList.add('busy'); runScenario(b.dataset.key); });
 }
+// 일교차 순환: 아침(쌀쌀·뿌연 푸른빛·낮은 해) ↔ 낮(따뜻한 금빛·높은 해). 체감온도 숫자와 막대도 함께 움직인다
+let cycleT = 0, cycleText = '', cycleLast = performance.now();
+const _ca = new THREE.Color(), _cb = new THREE.Color();
+function updateCycle(dt) {
+  const c = SEASONS[state.season].cycle; if (!c) return;
+  const nowMs = performance.now(); cycleT += Math.min((nowMs - cycleLast) / 1000, 0.5) * state.speed; cycleLast = nowMs; // 화면 속도와 무관하게 실제 시간 기준
+  const k = (1 - Math.cos(cycleT / c.period * Math.PI * 2)) / 2; // 0=아침, 1=낮
+  const mix = (p, q) => _ca.set(p).lerp(_cb.set(q), k);
+  scene.background.copy(mix(c.a.bg, c.b.bg)); $('stage').style.background = '#' + scene.background.getHexString();
+  scene.fog.color.copy(mix(c.a.fog, c.b.fog)); scene.fog.density = c.a.fogD + (c.b.fogD - c.a.fogD) * k;
+  sun.color.copy(mix(c.a.light, c.b.light)); hemi.color.copy(sun.color);
+  sun.intensity = c.a.sunI + (c.b.sunI - c.a.sunI) * k; hemi.intensity = c.a.hemiI + (c.b.hemiI - c.a.hemiI) * k;
+  sun.position.set(...c.a.sun.map((v, i) => v + (c.b.sun[i] - v) * k));
+  const t = Math.round(c.a.t + (c.b.t - c.a.t) * k), now = k < 0.5 ? c.a : c.b;
+  const txt = `${t}℃|${now.icon} 지금은 ${now.name}|${(k * 100).toFixed(0)}`;
+  if (txt !== cycleText) {
+    cycleText = txt; $('temp').textContent = `${t}℃`;
+    $('cycle').innerHTML = `<div class="cyc-now">${now.icon} 지금은 ${now.name}</div><div class="cyc-bar"><span>${c.a.name} ${c.a.t}℃</span><i><b style="left:${(k * 100).toFixed(0)}%"></b></i><span>${c.b.name} ${c.b.t}℃</span></div>`;
+  }
+}
 function applySeason(key) {
   state.season = key; const s = SEASONS[key];
   $('temp').textContent = s.temp; $('alert').textContent = s.alert; $('kitList').innerHTML = s.kit.map(k => `<span>${k}</span>`).join('');
@@ -483,6 +508,7 @@ function applySeason(key) {
   $('weatherFx').className = 'fx-' + key; $('board').className = 's-' + key;
   if (deskSign) deskSign.textContent = `체감온도 ${s.temp} · ${s.short}`;
   for (const [k, g] of Object.entries(DECO)) g.visible = k === key;
+  sun.position.set(18, 40, 12); $('cycle').hidden = !s.cycle; cycleT = 0; cycleText = '';
   setWeather(key);
   document.querySelectorAll('#seasons button').forEach(b => b.classList.toggle('on', b.dataset.season === key));
   renderDeck();
@@ -516,7 +542,7 @@ function tick() {
       if (k >= 1) { a.arrived = true; a.t = 0; arrive(a); }
     } else { a.t += dt; if (a.t >= a.hold) nextStep(a); }
   }
-  updateWeather(dt);
+  updateWeather(dt); updateCycle(dt);
   controls.update(); renderer.render(scene, camera); labelRenderer.render(scene, camera);
   requestAnimationFrame(tick);
 }
