@@ -27,7 +27,13 @@ main{display:grid;grid-template-columns:1fr 340px;min-height:0}
 /* 1인칭 분할: 오른쪽 1/3 */
 #stage.split #kit{right:calc(33.333% + 14px)}
 #fpView{position:absolute;top:0;right:0;bottom:0;width:33.333%;border-left:3px solid #141c2e;pointer-events:none}
-#fpView .fpTag{position:absolute;top:12px;left:12px;font-size:12px;font-weight:700;color:#fff;background:rgba(14,20,34,.86);border:1px solid #4c63a0;border-radius:8px;padding:4px 10px}
+#fpView .fpTag{position:absolute;top:12px;left:12px;font-size:12px;font-weight:700;color:#fff;background:rgba(14,20,34,.86);border:1px solid #4c63a0;border-radius:8px;padding:4px 10px;pointer-events:auto}
+#fpView .fpTag:hover{border-color:#8fa8e8}
+#fpView .fpMenu{position:absolute;top:44px;left:12px;display:flex;flex-direction:column;gap:4px;background:rgba(14,20,34,.94);border:1px solid #4c63a0;border-radius:10px;padding:6px;pointer-events:auto;min-width:160px}
+#fpView .fpMenu button{background:none;border:none;color:#e8edf7;text-align:left;font-size:12px;font-weight:600;padding:6px 8px;border-radius:6px}
+#fpView .fpMenu button:hover{background:#1d2740}
+#fpView .fpMenu button.on{background:#2457C5;color:#fff}
+#fpView .fpMenu .empty{padding:6px 8px}
 #fpView .fpEmpty{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:13px;line-height:1.5;color:#fff;text-shadow:0 1px 4px #000a;padding:0 16px}
 
 #panel{background:#141c2e;border-left:1px solid #263249;padding:14px;display:flex;flex-direction:column;gap:14px;overflow:auto}

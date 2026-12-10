@@ -437,7 +437,7 @@ document.querySelectorAll('#speed button').forEach(b => b.onclick = () => { stat
 // reset: clear stats, shelf, badges and send every actor away so a demo can start over
 function resetSim() {
   for (const a of state.actors) { a.cancelled = true; removeActor(a); }
-  state.actors = [];
+  state.actors = []; fp.pick = null;
   state.shelf = []; state.stats = { visit: 0, check: 0, donate: 0, loop: 0 }; state.badges.clear(); state.workerRests = 0;
   renderStats(); renderShelf(); renderDeck();
   $('badgeList').innerHTML = '<span class="empty">없음</span>';
@@ -447,7 +447,7 @@ $('reset').onclick = resetSim;
 $('splitBtn').onclick = () => {
   state.split = !state.split;
   $('splitBtn').classList.toggle('on', state.split); stage.classList.toggle('split', state.split); $('fpView').hidden = !state.split;
-  fp.who = undefined; resize();
+  fp.who = undefined; $('fpMenu').hidden = true; resize();
 };
 window.sim = state;
 
@@ -455,7 +455,20 @@ window.sim = state;
 // split view: main overview on the left 2/3, first-person camera on the right 1/3
 function mainWidth(w) { return state.split ? Math.round(w * 2 / 3) : w; }
 const fpCam = new THREE.PerspectiveCamera(72, 1, 0.1, 200);
-const fp = { dir: new THREE.Vector3(0, 0, -1), who: undefined };
+const fp = { dir: new THREE.Vector3(0, 0, -1), who: undefined, pick: null, n: -1 };
+// 1인칭 시점 대상 고르기: 표시를 누르면 진행 중인 캐릭터 목록이 열린다.
+// 고른 캐릭터의 시나리오가 끝나면 pick을 비워 가장 최근 캐릭터로 자동 전환한다.
+function renderFpMenu() {
+  const active = state.actors.filter(x => !x.done);
+  $('fpMenu').innerHTML = active.length
+    ? active.map((x, i) => `<button data-i="${i}" class="${x === fp.who ? 'on' : ''}">${x.ch.ic} ${x.ch.name}</button>`).join('')
+    : '<span class="empty">진행 중인 캐릭터가 없어요</span>';
+  $('fpMenu').querySelectorAll('button').forEach(b => b.onclick = e => {
+    e.stopPropagation(); fp.pick = active[+b.dataset.i]; $('fpMenu').hidden = true;
+  });
+}
+$('fpTag').onclick = e => { e.stopPropagation(); const m = $('fpMenu'); m.hidden = !m.hidden; if (!m.hidden) renderFpMenu(); };
+addEventListener('pointerdown', e => { if (!e.target.closest('#fpView')) $('fpMenu').hidden = true; });
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight, mw = mainWidth(w);
   renderer.setSize(w, h); labelRenderer.setSize(mw, h);
@@ -463,11 +476,15 @@ function resize() {
   fpCam.aspect = Math.max(w - mw, 1) / h; fpCam.updateProjectionMatrix();
 }
 function renderFirstPerson(x, w, h, dt) {
-  const a = state.actors.filter(x => !x.done).at(-1);
-  if (fp.who !== a) { // 따라가는 캐릭터가 바뀌면 안내 문구 갱신
-    fp.who = a;
-    $('fpTag').textContent = a ? `1인칭 시점 · ${a.ch.ic} ${a.ch.name}` : '1인칭 시점';
+  const active = state.actors.filter(x => !x.done);
+  if (fp.pick && !active.includes(fp.pick)) fp.pick = null; // 고른 캐릭터가 끝나면 자동 전환
+  const a = fp.pick || active.at(-1);
+  if (fp.who !== a || fp.n !== active.length) { // 대상이나 인원이 바뀌면 표시·목록 갱신
+    fp.who = a; fp.n = active.length;
+    $('fpTag').textContent = (a ? `1인칭 시점 · ${a.ch.ic} ${a.ch.name}` : '1인칭 시점') + (active.length > 1 ? ' ▾' : '');
+    $('fpTag').title = active.length > 1 ? '눌러서 다른 캐릭터의 시점으로 바꿀 수 있어요' : '';
     $('fpEmpty').hidden = !!a;
+    if (!$('fpMenu').hidden) renderFpMenu();
   }
   if (a) {
     const d = new THREE.Vector3().subVectors(a.to, a.from); d.y = 0;
