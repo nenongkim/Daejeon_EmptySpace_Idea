@@ -317,10 +317,19 @@ function applyFx(a, st) {
   }
   renderStats();
 }
+// scene.remove() alone leaves the CSS2D name tag in the DOM (three only cleans it up when the
+// label object itself is removed), so take the tag out and free the meshes too.
+function removeActor(a) {
+  scene.remove(a.actor);
+  a.actor.traverse(o => {
+    if (o.isCSS2DObject) o.element.remove();
+    if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); }
+  });
+}
 function finish(a) {
   a.done = true; a.actor.userData.label.innerHTML = `${a.ch.ic} ${a.ch.name} <span class="ok">✓</span>`; updateGhost(a);
   renderScenario(a);
-  setTimeout(() => { if (a.cancelled) return; scene.remove(a.actor); state.actors = state.actors.filter(x => x !== a); document.querySelector(`.card[data-key="${a.key}"]`)?.classList.remove('busy'); }, 2500);
+  setTimeout(() => { if (a.cancelled) return; removeActor(a); state.actors = state.actors.filter(x => x !== a); document.querySelector(`.card[data-key="${a.key}"]`)?.classList.remove('busy'); }, 2500);
 }
 
 // ---------------------------------------------------------------- UI
@@ -358,7 +367,7 @@ document.querySelectorAll('#floors button').forEach(b => b.onclick = () => apply
 document.querySelectorAll('#speed button').forEach(b => b.onclick = () => { state.speed = +b.dataset.speed; document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', x === b)); });
 // reset: clear stats, shelf, badges and send every actor away so a demo can start over
 function resetSim() {
-  for (const a of state.actors) { a.cancelled = true; scene.remove(a.actor); }
+  for (const a of state.actors) { a.cancelled = true; removeActor(a); }
   state.actors = [];
   state.shelf = []; state.stats = { visit: 0, check: 0, donate: 0, loop: 0 }; state.badges.clear(); state.workerRests = 0;
   renderStats(); renderShelf(); renderDeck();
