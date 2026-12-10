@@ -30,8 +30,6 @@ python -m http.server 8765
 - 휴식 존 가구(1인 부스·1인 카운터·테이블·빈백): `FURNISH.rest`, 모양: `furnish.js`의 `privateBooth`, `soloCounter`, `beanbag`
 - 응급 코너 조명: `FURNISH.aid`, 조명 모양: `pendantLamp`
 - 선반 모양(스틸 선반): `furnish.js`의 `shelfUnit`
-- 가벽 위치(응급 코너·나눔 선반·창고): `app.js`의 `PARTITIONS`, 가벽 모양: `partition`
-- 대리석 바닥 무늬: `app.js`의 `marbleTex`
 - 캐릭터와 시나리오 단계: `CHARS`
 - 색·레이아웃: `style.css`
 

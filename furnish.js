@@ -90,19 +90,6 @@ export function officeChair(g, x, z, ry = 0, color = 0x34425c) {
   box(s, 0.38, 0.14, 0.03, 0x5b6b88, 0, 0.82, -0.21);              // 허리 쿠션
   for (const sx of [-0.28, 0.28]) { box(s, 0.03, 0.2, 0.03, PAL.black, sx, 0.62, 0.02); box(s, 0.06, 0.04, 0.3, PAL.black, sx, 0.73, 0.02); } // 팔걸이
 }
-// 가벽:(x1,z1)→(x2,z2) 직선. 아래는 단단한 벽, 위는 반투명 유리라 안이 보인다. gaps: 시작점에서 잰 [문 시작, 문 끝] 거리(m)
-export function partition(g, x1, z1, x2, z2, h = 2.4, gaps = []) {
-  const len = Math.hypot(x2 - x1, z2 - z1), s = grp(g, x1, z1, Math.atan2(-(z2 - z1), x2 - x1)), solid = 1.1;
-  const cuts = [0, ...gaps.flat(), len], wallC = 0xe9e4da, frosted = { transparent: true, opacity: 0.4, roughness: 0.15 };
-  for (let i = 0; i < cuts.length; i += 2) {
-    const a = cuts[i], b = cuts[i + 1], m = (a + b) / 2, l = b - a; if (l <= 0.01) continue;
-    box(s, l, solid, 0.14, wallC, m, solid / 2, 0);                                  // 아래 벽
-    box(s, l, h - solid, 0.05, 0xdfe8f2, m, solid + (h - solid) / 2, 0, 0, frosted); // 위 반투명 유리
-    box(s, l, 0.06, 0.16, PAL.steel, m, solid, 0); box(s, l, 0.07, 0.16, PAL.steel, m, h, 0);
-    for (let p = a; p <= b + 0.001; p += Math.max(1.2, l / Math.ceil(l / 1.5))) box(s, 0.07, h, 0.16, PAL.steel, Math.min(p, b), h / 2, 0);
-  }
-  for (const [a, b] of gaps) box(s, b - a, h - 2.1, 0.14, wallC, (a + b) / 2, 2.1 + (h - 2.1) / 2, 0); // 문 위 상인방
-}
 export function lockerBank(g, x, z, ry = 0, cols = 5, rows = 3) {
   const s = grp(g, x, z, ry); const cw = 0.45, ch = 0.5;
   box(s, cols * cw + 0.06, rows * ch + 0.06, 0.55, 0xb9c2cf, 0, rows * ch / 2 + 0.03, 0);

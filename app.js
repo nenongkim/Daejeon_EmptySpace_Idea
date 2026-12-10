@@ -30,7 +30,7 @@ const ZONES = [
 
 const SEASONS = {
   // bg: 하늘색, fog/fogD: 안개(꽃가루 뿌연 공기·한파 냉기), sunI/hemiI: 빛 세기, short: 안내 데스크 표지판 문구
-  spring: { label: '봄',  temp: '18℃', alert: '꽃가루 농도 매우 높음 · 미세먼지 나쁨', short: '꽃가루 매우 높음', bg: 0xeee9c6, fog: 0xece2a6, fogD: 0.006, light: 0xfff3c8, sunI: 2.2, hemiI: 1.1, kit: ['KF94 마스크', '보호 안경', '물티슈', '손수건'], chars: ['rider', 'buyer', 'seller', 'donor'] },
+  spring: { label: '봄',  temp: '18℃', alert: '꽃가루 농도 매우 높음 · 미세먼지 나쁨', short: '꽃가루 매우 높음', bg: 0xeee9c6, fog: 0xece2a6, fogD: 0.006, light: 0xfff3c8, sunI: 2.2, hemiI: 1.1, kit: ['KF94 마스크', '물티슈', '손수건'], chars: ['rider', 'buyer', 'seller', 'donor'] },
   summer: { label: '여름', temp: '34℃', alert: '폭염경보 · 체감온도 33℃ 이상, 2시간마다 20분 휴식 의무', short: '폭염경보', bg: 0x6fbcff, fog: 0xd6ecff, fogD: 0.003, light: 0xfffbea, sunI: 3.6, hemiI: 1.25, kit: ['쿨링팩', '쿨토시', '넥쿨러', '얼음물', '이온음료', '포도당 캔디', '선크림'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
   // cycle: 배경이 아침(a)↔낮(b)을 period초마다 오가며 일교차를 보여준다
   autumn: { label: '가을', temp: '3~19℃', alert: '일교차 16℃ · 오후 강한 비', short: '일교차 16℃', bg: 0xf0d6ad, fog: 0xf0d6ad, fogD: 0.005, light: 0xffe2b8, sunI: 2.2, hemiI: 1.1,
@@ -150,29 +150,6 @@ sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, far: 120 });
 scene.add(sun);
 
-// 대리석 무늬: 흰 바탕 + 회색 결 + 1m 타일 줄눈 (캔버스 한 장 = 4m×4m, 반복해서 깐다)
-let marbleCanvas = null;
-function marbleTex(w, d) {
-  if (!marbleCanvas) {
-    const c = marbleCanvas = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d');
-    x.fillStyle = '#efece6'; x.fillRect(0, 0, 1024, 1024);
-    for (let i = 0; i < 60; i++) { // 부드러운 얼룩
-      const px = Math.random() * 1024, py = Math.random() * 1024, r = 60 + Math.random() * 180, gr = x.createRadialGradient(px, py, 0, px, py, r);
-      gr.addColorStop(0, `rgba(${200 + Math.random() * 30 | 0},${198 + Math.random() * 30 | 0},${195 + Math.random() * 30 | 0},.25)`); gr.addColorStop(1, 'rgba(255,255,255,0)');
-      x.fillStyle = gr; x.fillRect(px - r, py - r, r * 2, r * 2);
-    }
-    for (let v = 0; v < 22; v++) { // 결
-      let px = Math.random() * 1024, py = Math.random() * 1024, a = Math.random() * Math.PI * 2;
-      x.strokeStyle = `rgba(105,104,112,${0.3 + Math.random() * 0.35})`; x.lineWidth = 1.5 + Math.random() * 4; x.beginPath(); x.moveTo(px, py);
-      for (let k = 0; k < 60; k++) { a += (Math.random() - 0.5) * 0.6; px += Math.cos(a) * 14; py += Math.sin(a) * 14; x.lineTo(px, py); }
-      x.stroke();
-    }
-    x.strokeStyle = 'rgba(120,115,110,.8)'; x.lineWidth = 4; // 줄눈
-    for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * 256, 0); x.lineTo(i * 256, 1024); x.stroke(); x.beginPath(); x.moveTo(0, i * 256); x.lineTo(1024, i * 256); x.stroke(); }
-  }
-  const t = new THREE.CanvasTexture(marbleCanvas); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / 4, d / 4);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
-}
 const floors = {};
 const zoneMeshes = [];
 function buildFloor(name) {
@@ -181,9 +158,8 @@ function buildFloor(name) {
   const wh = name === '1F' ? 4.2 : 2.8;
   const slab = new THREE.Mesh(new THREE.BoxGeometry(W + 0.6, 0.4, D + 0.6), new THREE.MeshStandardMaterial({ color: name === '1F' ? 0xe6e2da : 0xd9dde3, roughness: 0.95 }));
   slab.position.y = -0.2; slab.receiveShadow = true; g.add(slab);
-  // 대리석 바닥
-  const marble = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: marbleTex(W, D), color: name === '1F' ? 0xffffff : 0xeef1f5, roughness: 0.22, metalness: 0.05 }));
-  marble.rotation.x = -Math.PI / 2; marble.position.y = 0.003; marble.receiveShadow = true; g.add(marble);
+  // tile pattern
+  const grid = new THREE.GridHelper(W, W / 2, 0xcfcac0, 0xd8d3ca); grid.position.y = 0.005; grid.scale.z = D / W; g.add(grid);
   // walls
   const wallMat = new THREE.MeshStandardMaterial({ color: 0xcfd6e2, transparent: true, opacity: 0.28, roughness: 0.3 });
   const mkWall = (w, d, x, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, wh, d), wallMat); m.position.set(x, wh / 2, z); g.add(m); };
@@ -285,26 +261,13 @@ for (const z of ZONES) {
     continue;
   }
   const rug = F.mat_(g, z.x, z.z, z.w - 0.3, z.d - 0.3, RUG[z.kind]); rug.userData.zone = z; zoneMeshes.push(rug);
-  rug.material = new THREE.MeshStandardMaterial({ color: RUG[z.kind], transparent: true, opacity: 0.35, roughness: 0.4, depthWrite: false }); // 대리석이 비치는 구역 색
   const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(z.w - 0.3, z.d - 0.3)), new THREE.LineBasicMaterial({ color: COLORS[z.kind] })); edge.rotation.x = -Math.PI / 2; edge.position.set(z.x, 0.04, z.z); g.add(edge);
   FURNISH[z.id]?.(g, z);
   const l = document.createElement('div'); l.className = 'zlabel'; l.textContent = z.name;
   const lo = new CSS2DObject(l); lo.position.set(z.x, 2.3, z.z); g.add(lo); z.label = l; z.mesh = rug;
 }
-// 가벽: [x1, z1, x2, z2, 문 위치(시작점에서 잰 거리)]
-const PARTITIONS = {
-  '1F': [ // 응급 코너(정수기·충전·응급)와 나눔 선반을 각각 방으로 분리
-    [0.4, -0.4, 8.75, -0.4], [8.75, -4.5, 8.75, 5.2],   // 계절 키트 쪽(북쪽)은 트여 있음
-    [0.4, -4.5, 0.4, -0.4, [[2.9, 3.9]]],      // 응급 코너 출입문 (서쪽)
-    [0.4, -0.4, 0.4, 5.2, [[2.2, 3.6]]],       // 나눔 선반 출입문 (서쪽)
-    [0.4, 5.2, 8.75, 5.2, [[5.6, 7.0]]],        // 나눔 선반 출입문 (엘리베이터 쪽)
-  ],
-  'B1': [ // 키트·비품 창고 분리
-    [1.9, 1.9, 11, 1.9], [1.9, 1.9, 1.9, 9, [[2.1, 3.3]]],
-  ],
-};
-for (const [fl, list] of Object.entries(PARTITIONS)) for (const [x1, z1, x2, z2, gaps] of list) F.partition(floors[fl], x1, z1, x2, z2, 2.4, gaps || []);
-const zoneById = Object.fromEntries(ZONES.map(z => [z.id, z]));const zonePos = id => { const z = zoneById[id]; return new THREE.Vector3(z.x, FLOOR_Y[z.floor], z.z); };
+const zoneById = Object.fromEntries(ZONES.map(z => [z.id, z]));
+const zonePos = id => { const z = zoneById[id]; return new THREE.Vector3(z.x, FLOOR_Y[z.floor], z.z); };
 
 // ---------------------------------------------------------------- season weather
 const dotTex = (() => {
