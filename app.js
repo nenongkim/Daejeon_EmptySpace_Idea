@@ -259,7 +259,7 @@ const FURNISH = {
     F.benchRow(g, z.x + 2.0, z.z + 0.6, 0, 4); F.benchRow(g, z.x + 2.0, z.z - 0.6, Math.PI, 4); F.plant(g, z.x + 5.6, z.z, true);
   },
   check(g, z) {
-    for (let i = 0; i < 3; i++) { const x = z.x - 3.4 + i * 3.4; F.table(g, x, z.z - 1.2, 2.2, 0.9, 0, F.P.white); F.laptop(g, x - 0.5, z.z - 1.2, 0); F.monitor(g, x + 0.5, z.z - 1.35, 0); F.chair(g, x, z.z - 2.0, Math.PI); F.chair(g, x, z.z - 0.4, 0); }
+    for (let i = 0; i < 3; i++) { const x = z.x - 3.4 + i * 3.4; F.table(g, x, z.z - 1.2, 2.2, 0.9, 0, F.P.white); F.laptop(g, x - 0.5, z.z - 1.2, 0); F.monitor(g, x + 0.5, z.z - 1.35, 0); F.officeChair(g, x, z.z - 2.0, 0); F.officeChair(g, x, z.z - 0.4, Math.PI); } // 의자는 모두 검수 테이블을 향함
     F.shelfUnit(g, z.x - 2.5, z.z + 1.9, Math.PI, 3); F.trolley(g, z.x + 2.0, z.z + 1.6, 0.4);
     F.signBoard(g, z.x + 4.6, z.z + 1.5, Math.PI / 2, '전자기기 검수 · 확인서 발급', F.P.green, 1.8);
   },
@@ -290,7 +290,7 @@ for (const z of ZONES) {
 // 가벽: [x1, z1, x2, z2, 문 위치(시작점에서 잰 거리)]
 const PARTITIONS = {
   '1F': [ // 응급 코너(정수기·충전·응급)와 나눔 선반을 각각 방으로 분리
-    [0.4, -4.5, 8.75, -4.5], [0.4, -0.4, 8.75, -0.4], [8.75, -4.5, 8.75, 5.2],
+    [0.4, -0.4, 8.75, -0.4], [8.75, -4.5, 8.75, 5.2],   // 계절 키트 쪽(북쪽)은 트여 있음
     [0.4, -4.5, 0.4, -0.4, [[2.9, 3.9]]],      // 응급 코너 출입문 (서쪽)
     [0.4, -0.4, 0.4, 5.2, [[2.2, 3.6]]],       // 나눔 선반 출입문 (서쪽)
     [0.4, 5.2, 8.75, 5.2, [[5.6, 7.0]]],        // 나눔 선반 출입문 (엘리베이터 쪽)

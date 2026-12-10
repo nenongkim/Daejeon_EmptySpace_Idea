@@ -75,7 +75,22 @@ export function shelfUnit(g, x, z, ry = 0, w = 2.0, items = true) {
   }
   return s;
 }
-// 가벽: (x1,z1)→(x2,z2) 직선. 아래는 단단한 벽, 위는 반투명 유리라 안이 보인다. gaps: 시작점에서 잰 [문 시작, 문 끝] 거리(m)
+// 바퀴 달린 사무용 의자: 5발 받침 + 바퀴, 가스 실린더, 쿠션 좌판, 등받이, 팔걸이 (등받이 반대쪽 +z를 향함)
+export function officeChair(g, x, z, ry = 0, color = 0x34425c) {
+  const s = grp(g, x, z, ry);
+  for (let i = 0; i < 5; i++) {
+    const a = i * Math.PI * 2 / 5;
+    box(s, 0.05, 0.04, 0.3, PAL.steel, Math.sin(a) * 0.15, 0.09, Math.cos(a) * 0.15, a);
+    sphere(s, 0.04, PAL.black, Math.sin(a) * 0.3, 0.04, Math.cos(a) * 0.3);
+  }
+  cyl(s, 0.035, 0.34, PAL.steel, 0, 0.27, 0, 10);
+  box(s, 0.52, 0.1, 0.5, color, 0, 0.48, 0.02);                    // 좌판
+  box(s, 0.05, 0.3, 0.05, PAL.black, 0, 0.6, -0.24);              // 등받이 지지대
+  box(s, 0.5, 0.58, 0.08, color, 0, 0.98, -0.26);                 // 등받이
+  box(s, 0.38, 0.14, 0.03, 0x5b6b88, 0, 0.82, -0.21);              // 허리 쿠션
+  for (const sx of [-0.28, 0.28]) { box(s, 0.03, 0.2, 0.03, PAL.black, sx, 0.62, 0.02); box(s, 0.06, 0.04, 0.3, PAL.black, sx, 0.73, 0.02); } // 팔걸이
+}
+// 가벽:(x1,z1)→(x2,z2) 직선. 아래는 단단한 벽, 위는 반투명 유리라 안이 보인다. gaps: 시작점에서 잰 [문 시작, 문 끝] 거리(m)
 export function partition(g, x1, z1, x2, z2, h = 2.4, gaps = []) {
   const len = Math.hypot(x2 - x1, z2 - z1), s = grp(g, x1, z1, Math.atan2(-(z2 - z1), x2 - x1)), solid = 1.1;
   const cuts = [0, ...gaps.flat(), len], wallC = 0xe9e4da, frosted = { transparent: true, opacity: 0.4, roughness: 0.15 };
