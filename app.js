@@ -198,7 +198,7 @@ function buildFloor(name) {
   } else {
     for (const x of [-7, 0, 7]) for (const z of [-5, 0, 5]) F.ceilingLight(g, x, z, wh);
     F.elevator(g, -9.3, -7.6, 2.4, 2.2, Math.PI);
-    F.stairs(g, -6, -5.2, Math.PI);
+    F.stairs(g, -6.6, -8.55, Math.PI); // 뒷벽에 붙여 검수대·대기 의자와 떨어뜨림 (계단 발치 z≈-6, 주변 비움)
   }
   scene.add(g); floors[name] = g; return g;
 }
@@ -251,8 +251,9 @@ const FURNISH = {
     F.signBoard(g, z.x + 3.3, z.z, Math.PI / 2, '나눔 선반 · 자유롭게', F.P.amber, 1.4);
   },
   desk(g, z) { F.counter(g, z.x, z.z, 3.2); F.monitor(g, z.x - 0.8, z.z - 0.1, 0, 1.03); F.chair(g, z.x - 0.8, z.z - 0.9, 0); deskSign = F.signBoard(g, z.x + 2.4, z.z, 0, '체감온도 34℃ · 폭염경보', F.P.red, 1.8); },
-  elev1(g, z) { F.elevator(g, z.x + 0.6, z.z + 0.3, 2.4, 2.2, Math.PI); F.stairs(g, z.x - 1.9, z.z + 1.0, Math.PI, 6); },
-  elev0(g, z) { F.benchRow(g, z.x + 1.2, z.z + 1.2, 0, 3); F.plant(g, z.x + 2.2, z.z - 1.0); },
+  // 계단은 건물 안에 들어오게 하고, 계단 주변(약 1m 이상)에는 아무것도 두지 않는다
+  elev1(g, z) { F.elevator(g, z.x + 0.6, z.z + 0.3, 2.4, 2.2, Math.PI); F.stairs(g, z.x - 2.0, 8.55, 0, 6); },
+  elev0(g, z) { F.plant(g, -4.3, -8.4); },
   recv(g, z) {
     F.counter(g, z.x - 3.5, z.z, 3.0); F.monitor(g, z.x - 4.2, z.z - 0.1, 0, 1.03); F.chair(g, z.x - 4.2, z.z - 0.9, 0);
     F.signBoard(g, z.x - 1.3, z.z - 0.2, 0, '검수 접수 · 나눔 접수', F.P.green, 1.8);
