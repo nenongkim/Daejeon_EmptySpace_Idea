@@ -310,7 +310,7 @@ function applyFx(a, st) {
 function finish(a) {
   a.done = true; a.actor.userData.label.innerHTML = `${a.ch.ic} ${a.ch.name} <span class="ok">✓</span>`; updateGhost(a);
   renderScenario(a);
-  setTimeout(() => { scene.remove(a.actor); state.actors = state.actors.filter(x => x !== a); document.querySelector(`.card[data-key="${a.key}"]`)?.classList.remove('busy'); }, 2500);
+  setTimeout(() => { if (a.cancelled) return; scene.remove(a.actor); state.actors = state.actors.filter(x => x !== a); document.querySelector(`.card[data-key="${a.key}"]`)?.classList.remove('busy'); }, 2500);
 }
 
 // ---------------------------------------------------------------- UI
@@ -346,6 +346,16 @@ function applyFloor(v) {
 document.querySelectorAll('#seasons button').forEach(b => b.onclick = () => applySeason(b.dataset.season));
 document.querySelectorAll('#floors button').forEach(b => b.onclick = () => applyFloor(b.dataset.floor));
 document.querySelectorAll('#speed button').forEach(b => b.onclick = () => { state.speed = +b.dataset.speed; document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', x === b)); });
+// reset: clear stats, shelf, badges and send every actor away so a demo can start over
+function resetSim() {
+  for (const a of state.actors) { a.cancelled = true; scene.remove(a.actor); }
+  state.actors = [];
+  state.shelf = []; state.stats = { visit: 0, check: 0, donate: 0, loop: 0 }; state.badges.clear(); state.workerRests = 0;
+  renderStats(); renderShelf(); renderDeck();
+  $('badgeList').innerHTML = '<span class="empty">없음</span>';
+  $('scenarioBody').innerHTML = '<p class="empty">아래 카드에서 이용자를 골라 배치하면 문제 상황과 해결 과정이 재생돼요.</p>';
+}
+$('reset').onclick = resetSim;
 window.sim = state;
 
 // ---------------------------------------------------------------- loop
