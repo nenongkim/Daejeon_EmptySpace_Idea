@@ -135,4 +135,59 @@ export function soloCounter(g, x, z, ry = 0, seats = 4, gap = 1.25) {
     stool(s, cx, 0.6); box(s, 0.14, 0.06, 0.03, PAL.black, cx, 1.08, -0.24);
   }
 }
+// 밝은 펜던트 조명: 천장에서 내려오는 등 + 실제 빛 + 바닥에 비치는 빛 웅덩이
+export function pendantLamp(g, x, z, ceil = 4.2, drop = 1.4, color = 0xfff6e0, power = 18, reach = 6) {
+  const y = ceil - drop;
+  cyl(g, 0.012, drop, PAL.black, x, ceil - drop / 2, z, 4);
+  const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.42, 0.28, 20, 1, true), mat('shade', PAL.white, { side: THREE.DoubleSide, roughness: 0.4 }));
+  shade.position.set(x, y, z); g.add(shade);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 3 }));
+  bulb.position.set(x, y - 0.1, z); g.add(bulb);
+  const L = new THREE.PointLight(color, power, reach, 1.3); L.position.set(x, y - 0.3, z); g.add(L);
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(1.2, 28), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending }));
+  pool.rotation.x = -Math.PI / 2; pool.position.set(x, 0.05, z); g.add(pool);
+}
+// 빈백: 납작한 몸통 + 뒤로 볼록한 등받이
+export function beanbag(g, x, z, ry = 0, color = PAL.fabricOrange) {
+  const s = grp(g, x, z, ry), geo = new THREE.SphereGeometry(0.5, 20, 14), m = mat('bean' + color, color, { roughness: 0.95 });
+  for (const [py, pz, sx, sy, sz] of [[0.26, 0, 1, 0.55, 1], [0.46, -0.24, 0.85, 0.6, 0.45]]) {
+    const o = new THREE.Mesh(geo, m); o.position.set(0, py, pz); o.scale.set(sx, sy, sz); o.castShadow = o.receiveShadow = true; s.add(o);
+  }
+}
+// 은행 창구식 안내 데스크: 창구 2개(직원 최대 2명), 유리 칸막이, 번호 호출 화면, 번호표 발급기
+// 로컬 -z 쪽이 방문객, +z 쪽이 직원 공간
+export function bankDesk(g, x, z, ry = 0) {
+  const s = grp(g, x, z, ry), L = 5.0, glassO = { transparent: true, opacity: 0.32, roughness: 0.1 };
+  const label = (text, px, py, pz, cls = 'sign') => { const el = document.createElement('div'); el.className = cls; el.textContent = text; const o = new CSS2DObject(el); o.position.set(px, py, pz); s.add(o); return el; };
+  // 카운터 본체
+  box(s, L, 1.05, 0.8, PAL.white, 0, 0.525, 0);
+  box(s, L + 0.1, 0.06, 0.9, PAL.wood, 0, 1.08, 0);
+  box(s, L, 0.2, 0.04, PAL.blue, 0, 0.82, -0.42); box(s, L, 0.05, 0.04, PAL.amber, 0, 0.64, -0.42);
+  // 유리 칸막이(아래 대화 틈) + 기둥
+  box(s, L, 0.68, 0.03, PAL.glass, 0, 1.58, -0.12, 0, glassO);
+  box(s, L + 0.1, 0.05, 0.08, PAL.steel, 0, 1.93, -0.12);
+  for (const px of [-L / 2, 0, L / 2]) box(s, 0.06, 0.82, 0.08, PAL.steel, px, 1.52, -0.12);
+  box(s, 0.05, 0.8, 0.8, PAL.glass, 0, 1.5, 0.25, 0, glassO);                     // 두 창구 사이 칸막이
+  // 창구 2개: 번호판, 직원 모니터·의자, 방문객 의자, 서류 트레이
+  for (let i = 0; i < 2; i++) {
+    const cx = (i - 0.5) * L / 2;
+    box(s, 0.7, 0.22, 0.04, PAL.blue, cx, 2.1, -0.12, 0, { emissive: PAL.blue, emissiveIntensity: 0.6 });
+    label(`${i + 1}번 창구`, cx, 2.1, -0.16);
+    monitor(s, cx + 0.35, 0.25, Math.PI, 1.11); box(s, 0.45, 0.02, 0.15, PAL.black, cx + 0.3, 1.12, 0.05);
+    chair(s, cx, 0.95, Math.PI, PAL.fabricBlue);
+    chair(s, cx, -0.9, 0, PAL.white);
+    box(s, 0.35, 0.05, 0.25, PAL.steel, cx - 0.6, 1.13, -0.3);
+  }
+  // 직원 공간 울타리: 반투명 뒷벽 + 옆벽 (직원 2명 자리만)
+  box(s, L + 0.2, 2.2, 0.08, 0xe4ecf7, 0, 1.1, 1.6, 0, { transparent: true, opacity: 0.35, roughness: 0.2 });
+  box(s, 0.08, 1.3, 1.6, 0xe4ecf7, -L / 2 - 0.05, 0.65, 0.8, 0, { transparent: true, opacity: 0.5 });
+  box(s, 0.08, 1.3, 1.6, 0xe4ecf7, L / 2 + 0.05, 0.65, 0.8, 0, { transparent: true, opacity: 0.5 });
+  box(s, L, 0.42, 0.06, PAL.blue, 0, 2.45, 1.6);                                  // 상단 안내 띠
+  // 번호 호출 화면 (빨간 숫자 표시)
+  box(s, 1.1, 0.42, 0.06, PAL.screen, 0, 2.5, -0.12);
+  for (let i = 0; i < 3; i++) box(s, 0.2, 0.26, 0.02, PAL.red, -0.3 + i * 0.3, 2.5, -0.16, 0, { emissive: PAL.red, emissiveIntensity: 1.2 });
+  // 번호표 발급기
+  box(s, 0.45, 1.25, 0.4, PAL.white, L / 2 + 0.7, 0.625, -0.7); box(s, 0.32, 0.24, 0.03, PAL.screen, L / 2 + 0.7, 1.05, -0.91, 0, { emissive: 0x2457C5, emissiveIntensity: 0.4 });
+  box(s, 0.2, 0.03, 0.03, PAL.red, L / 2 + 0.7, 0.8, -0.91);
+}
 export const P = PAL;

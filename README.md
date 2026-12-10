@@ -27,7 +27,9 @@ python -m http.server 8765
 - 구역 배치: `app.js`의 `ZONES`
 - 계절·키트: `SEASONS` (하늘색·안개·빛 세기 포함)
 - 계절 날씨 입자(꽃가루·아지랑이·낙엽·눈): `WEATHER`, 겨울 눈·고드름과 봄꽃 장식: `DECO`
-- 휴식 존 가구(1인 부스·1인 카운터·테이블): `FURNISH.rest`, 부스·카운터 모양: `furnish.js`의 `privateBooth`, `soloCounter`
+- 휴식 존 가구(1인 부스·1인 카운터·테이블·빈백): `FURNISH.rest`, 모양: `furnish.js`의 `privateBooth`, `soloCounter`, `beanbag`
+- 응급 코너 조명: `FURNISH.aid`, 조명 모양: `pendantLamp`
+- 은행 창구식 안내 데스크(창구 2개, 직원 최대 2명): `furnish.js`의 `bankDesk`
 - 캐릭터와 시나리오 단계: `CHARS`
 - 색·레이아웃: `style.css`
 

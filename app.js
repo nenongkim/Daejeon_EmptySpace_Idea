@@ -11,12 +11,12 @@ const W = 22, D = 18; // floor size (m)
 // zones: x,z = centre in floor coords (origin at centre), w,d = size
 const ZONES = [
   // 1F
-  { id: 'rest',    floor: '1F', kind: 'sh', name: '휴식 좌석 존',       x: -5.4, z: -4.6, w: 10.6, d: 8.2, desc: '냉난방 휴식 좌석. 혼자 조용히 쉬는 1인 휴식 부스 5칸(칸막이·독서등·충전), 벽을 보고 앉는 1인 카운터 4석, 여럿이 앉는 테이블 6개와 소파. 작업복 차림 그대로 들어와 20분 쉬고 나간다. 출입 등록이 없다.' },
+  { id: 'rest',    floor: '1F', kind: 'sh', name: '휴식 좌석 존',       x: -5.4, z: -4.6, w: 10.6, d: 8.2, desc: '냉난방 휴식 좌석. 혼자 조용히 쉬는 1인 휴식 부스 5칸(칸막이·독서등·충전), 벽을 보고 앉는 1인 카운터 4석, 여럿이 앉는 테이블 6개, 소파와 편하게 기대는 빈백 4개. 작업복 차림 그대로 들어와 20분 쉬고 나간다. 출입 등록이 없다.' },
   { id: 'kit',     floor: '1F', kind: 'sh', name: '계절 키트 배부대',   x: 4.5,  z: -6.5, w: 8,   d: 3.5,desc: '계절별 대비 키트. 의약외품과 생활용품만 두고, 의약품이 필요한 사람은 약국·보건소로 안내한다.' },
   { id: 'aid',     floor: '1F', kind: 'sh', name: '정수기·충전·응급 코너', x: 4.5, z: -2.5, w: 8, d: 3.5,desc: '정수기, 휴대폰 충전, 구급함, 온열·한랭 증상 체크표, 119·서구보건소 연계 안내.' },
   { id: 'meet',    floor: '1F', kind: 'tr', name: '안심 만남존',       x: -6.5, z: 2.5,  w: 8,   d: 5,  desc: '운영 인력이 있는 실내 거래 테이블. 지하 검수를 마친 물건을 여기서 거래한다.' },
   { id: 'shelf',   floor: '1F', kind: 'ci', name: '나눔 선반',         x: 4.5,  z: 2.5,  w: 8,   d: 5,  desc: '검수·세척을 통과한 나눔 물품. 우산, 담요, 보조배터리 등을 쉼터 이용자가 자유롭게 쓴다.' },
-  { id: 'desk',    floor: '1F', kind: 'gy', name: '안내 데스크',       x: -7,   z: 7,    w: 6,   d: 2.5,desc: '체감온도와 특보 안내판. 출입 등록 없이 이용한다.' },
+  { id: 'desk',    floor: '1F', kind: 'gy', name: '안내 데스크',       x: -7,   z: 6.8,  w: 6.6, d: 3.4, ax: -7, az: 5.2, desc: '은행 창구처럼 번호표를 뽑고 1·2번 창구에서 상담한다. 유리 칸막이 뒤 직원 공간은 최대 2명. 체감온도와 특보를 안내하고, 출입 등록 없이 이용한다.' },
   { id: 'elev1',   floor: '1F', kind: 'gy', name: '엘리베이터·계단',   x: 7,    z: 7,    w: 5,   d: 2.5,desc: '지하 1층 안심소로 이동한다.' },
   { id: 'entry',   floor: '1F', kind: 'en', name: '주출입구',          x: -1,   z: 8.6,  w: 4,   d: 0.6,desc: '건물 앞 쉼터 안내판. 출입 절차 없이 바로 들어온다.' },
   // B1
@@ -30,8 +30,8 @@ const ZONES = [
 
 const SEASONS = {
   // bg: 하늘색, fog/fogD: 안개(꽃가루 뿌연 공기·한파 냉기), sunI/hemiI: 빛 세기, short: 안내 데스크 표지판 문구
-  spring: { label: '봄',  temp: '18℃', alert: '꽃가루 농도 매우 높음 · 미세먼지 나쁨', short: '꽃가루 매우 높음', bg: 0xeee9c6, fog: 0xece2a6, fogD: 0.013, light: 0xfff3c8, sunI: 2.2, hemiI: 1.1, kit: ['KF94 마스크', '보호 안경', '물티슈', '손수건'], chars: ['rider', 'buyer', 'seller', 'donor'] },
-  summer: { label: '여름', temp: '34℃', alert: '폭염경보 · 체감온도 33℃ 이상, 2시간마다 20분 휴식 의무', short: '폭염경보', bg: 0xffa65a, fog: 0xffb070, fogD: 0.009, light: 0xffd29a, sunI: 3.6, hemiI: 1.3, kit: ['쿨링팩', '쿨토시', '넥쿨러', '얼음물', '이온음료', '포도당 캔디', '선크림'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
+  spring: { label: '봄',  temp: '18℃', alert: '꽃가루 농도 매우 높음 · 미세먼지 나쁨', short: '꽃가루 매우 높음', bg: 0xeee9c6, fog: 0xece2a6, fogD: 0.006, light: 0xfff3c8, sunI: 2.2, hemiI: 1.1, kit: ['KF94 마스크', '보호 안경', '물티슈', '손수건'], chars: ['rider', 'buyer', 'seller', 'donor'] },
+  summer: { label: '여름', temp: '34℃', alert: '폭염경보 · 미세먼지 나쁨 · 체감온도 33℃ 이상, 2시간마다 20분 휴식 의무', short: '폭염경보 · 미세먼지 나쁨', bg: 0xf2a56a, fog: 0xe8b48a, fogD: 0.004, light: 0xffe6c4, sunI: 2.7, hemiI: 1.15, kit: ['KF94 마스크', '쿨링팩', '쿨토시', '넥쿨러', '얼음물', '이온음료', '포도당 캔디', '선크림'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
   autumn: { label: '가을', temp: '9℃',  alert: '큰 일교차 · 오후 강한 비', short: '큰 일교차', bg: 0xf0d6ad, fog: 0xf0d6ad, fogD: 0.005, light: 0xffe2b8, sunI: 2.2, hemiI: 1.1, kit: ['우비', '얇은 담요', '따뜻한 차'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor'] },
   winter: { label: '겨울', temp: '-8℃', alert: '한파경보 · 한랭질환 주의', short: '한파경보', bg: 0xaebdd2, fog: 0xe2eaf5, fogD: 0.017, light: 0xcfe0ff, sunI: 1.3, hemiI: 1.0, kit: ['핫팩', '넥워머', '장갑', '따뜻한 음료'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
 };
@@ -40,8 +40,11 @@ const SEASONS = {
 const WEATHER = {
   spring: [ { n: 2600, color: 0xd99a00, size: 0.3,  opacity: 0.95, vy: -0.12, sway: 0.7, drift: 0.5 },           // 꽃가루
             { n: 900,  color: 0xb8a000, size: 0.5,  opacity: 0.45, vy: 0.08,  sway: 0.9, drift: 0.4 },           // 떠다니는 꽃가루 뭉치
-            { n: 320,  color: 0xff8fb8, size: 0.5,  opacity: 0.95, vy: -0.7,  sway: 1.3, drift: 0.8 } ],         // 꽃잎
-  summer: [ { n: 700,  color: 0xff6a1a, size: 0.7,  opacity: 0.22, vy: 1.1,   sway: 0.5, drift: 0, add: true, y0: 4, y1: 18 },  // 아지랑이
+            { n: 320,  color: 0xff8fb8, size: 0.5,  opacity: 0.95, vy: -0.7,  sway: 1.3, drift: 0.8 },           // 꽃잎
+            { n: 1500, color: 0x8c8270, size: 0.2,  opacity: 0.55, vy: 0.02,  sway: 0.4, drift: 0.3 } ],         // 미세먼지
+  summer: [ { n: 3200, color: 0x7d7466, size: 0.22, opacity: 0.6,  vy: 0.02,  sway: 0.4, drift: 0.3 },           // 미세먼지 (건물 밖에만)
+            { n: 900,  color: 0x9b9080, size: 0.45, opacity: 0.25, vy: 0.05,  sway: 0.6, drift: 0.3 },           // 뿌연 먼지 덩어리
+            { n: 600,  color: 0xff6a1a, size: 0.7,  opacity: 0.2,  vy: 1.1,   sway: 0.5, drift: 0, add: true, y0: 4, y1: 18 },  // 아지랑이
             { n: 120,  color: 0xfff1a8, size: 0.35, opacity: 0.8,  vy: 0.5,   sway: 0.3, drift: 0, add: true, y0: 6, y1: 20 } ], // 반짝이는 열기
   autumn: [ { n: 180,  color: 0xd9822b, size: 0.42, opacity: 0.9,  vy: -0.9,  sway: 1.4, drift: 0.6 },
             { n: 120,  color: 0xb5451b, size: 0.38, opacity: 0.9,  vy: -1.0,  sway: 1.2, drift: 0.6 } ],
@@ -167,7 +170,7 @@ function buildFloor(name) {
     for (const [x, z] of [[-10, -8], [10, -8], [-10, 8], [10, 8]]) F.pillar(g, x, z, wh);
     F.skylight(g, W, D, wh);
     F.glassDoor(g, -1, D / 2, 4, 2.6);
-    F.plant(g, -4.2, 8.3, true); F.plant(g, 2.2, 8.3, true);
+    F.plant(g, -3.3, 8.3, true); F.plant(g, 2.2, 8.3, true);
   } else {
     for (const x of [-7, 0, 7]) for (const z of [-5, 0, 5]) F.ceilingLight(g, x, z, wh);
     F.elevator(g, -9.3, -7.6, 2.4, 2.2, Math.PI);
@@ -194,8 +197,11 @@ const FURNISH = {
       F.roundTable(g, x, -2.9, 0.5);
       F.chair(g, x - 0.75, -2.9, Math.PI / 2, F.P.fabricGreen); F.chair(g, x + 0.75, -2.9, -Math.PI / 2, F.P.fabricGreen);
     }
-    // 앞쪽: 소파 2개
-    F.sofa(g, -7.0, -1.2, Math.PI); F.sofa(g, -3.6, -1.2, Math.PI, F.P.fabricOrange);
+    // 앞쪽: 소파 + 빈백 라운지(러그 위 빈백 4개)
+    F.sofa(g, -7.7, -1.2, Math.PI);
+    F.box(g, 4.4, 0.02, 1.4, 0xf3dcb8, -3.8, 0.045, -1.2);
+    const beanC = [F.P.fabricOrange, 0xe8799a, F.P.fabricGreen, F.P.fabricBlue];
+    for (let i = 0; i < 4; i++) F.beanbag(g, -5.4 + i * 1.07, -1.2, Math.PI + (i - 1.5) * 0.2, beanC[i]);
     F.plant(g, -1.0, -1.2, true);
   },
   kit(g, z) { F.kitStand(g, z.x - 1.2, z.z, 0, KITC); F.signBoard(g, z.x + 2.6, z.z - 0.6, 0, '계절 키트 · 무료', F.P.blue, 1.5); F.cartons(g, z.x + 2.2, z.z + 0.8, 2); },
@@ -204,6 +210,12 @@ const FURNISH = {
     F.table(g, z.x - 0.4, z.z, 2.0, 0.7); F.phoneRack(g, z.x - 0.4, z.z + 0.05, 0);
     F.counter(g, z.x + 2.5, z.z, 1.8, 0, F.P.white, 0.9); F.firstAid(g, z.x + 2.5, z.z - 0.1, 0);
     F.signBoard(g, z.x + 3.5, z.z - 1.2, 0, '온열·한랭 증상 체크', F.P.red, 1.4);
+    // 밝은 조명 3개 + 천장에 매단 초록 응급 표지등
+    for (const dx of [-2.8, -0.4, 2.4]) F.pendantLamp(g, z.x + dx, z.z + 0.2);
+    F.box(g, 1.6, 0.42, 0.08, 0x19a974, z.x + 1.0, 3.35, z.z - 1.4, 0, { emissive: 0x19a974, emissiveIntensity: 1.4 });
+    F.box(g, 0.02, 0.85, 0.02, F.P.black, z.x + 0.4, 3.78, z.z - 1.4); F.box(g, 0.02, 0.85, 0.02, F.P.black, z.x + 1.6, 3.78, z.z - 1.4);
+    const el = document.createElement('div'); el.className = 'sign aidsign'; el.textContent = '✚ 응급 코너 · 구급함 · 119 연계';
+    const lo = new CSS2DObject(el); lo.position.set(z.x + 1.0, 3.35, z.z - 1.34); g.add(lo);
   },
   meet(g, z) {
     for (let i = 0; i < 2; i++) { const x = z.x - 2 + i * 4; F.table(g, x, z.z, 1.6, 0.9); F.chair(g, x - 0.4, z.z - 0.8, 0); F.chair(g, x + 0.4, z.z - 0.8, 0); F.chair(g, x - 0.4, z.z + 0.8, Math.PI); F.chair(g, x + 0.4, z.z + 0.8, Math.PI); F.laptop(g, x, z.z, Math.PI); }
@@ -214,7 +226,7 @@ const FURNISH = {
     F.shelfUnit(g, z.x - 2.0, z.z + 1.6, Math.PI, 2.2); F.cartons(g, z.x + 1.6, z.z + 1.2, 3);
     F.signBoard(g, z.x + 3.3, z.z, Math.PI / 2, '나눔 선반 · 자유롭게', F.P.amber, 1.4);
   },
-  desk(g, z) { F.counter(g, z.x, z.z, 3.2); F.monitor(g, z.x - 0.8, z.z - 0.1, 0, 1.03); F.chair(g, z.x - 0.8, z.z - 0.9, 0); deskSign = F.signBoard(g, z.x + 2.4, z.z, 0, '체감온도 34℃ · 폭염경보', F.P.red, 1.8); },
+  desk(g, z) { F.bankDesk(g, z.x, 6.5, 0); },
   elev1(g, z) { F.elevator(g, z.x + 0.6, z.z + 0.3, 2.4, 2.2, Math.PI); F.stairs(g, z.x - 1.9, z.z + 1.0, Math.PI, 6); },
   elev0(g, z) { F.benchRow(g, z.x + 1.2, z.z + 1.2, 0, 3); F.plant(g, z.x + 2.2, z.z - 1.0); },
   recv(g, z) {
@@ -251,7 +263,8 @@ for (const z of ZONES) {
   const lo = new CSS2DObject(l); lo.position.set(z.x, 2.3, z.z); g.add(lo); z.label = l; z.mesh = rug;
 }
 const zoneById = Object.fromEntries(ZONES.map(z => [z.id, z]));
-const zonePos = id => { const z = zoneById[id]; return new THREE.Vector3(z.x, FLOOR_Y[z.floor], z.z); };
+deskSign = zoneById.desk.label; // 안내 데스크 이름표에 계절별 체감온도·특보를 함께 표시
+const zonePos = id => { const z = zoneById[id]; return new THREE.Vector3(z.ax ?? z.x, FLOOR_Y[z.floor], z.az ?? z.z); }; // ax/az: 이용자가 서는 자리(창구 앞 등)
 
 // ---------------------------------------------------------------- season weather
 const dotTex = (() => {
@@ -317,7 +330,7 @@ const DECO = {};
   DECO.winter = win;
   const spr = new THREE.Group(); g1.add(spr);
   const petal = [0xffb3cf, 0xff8fb8, 0xfff0f5, 0xffe066].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
-  for (const [px, pz, top] of [[-4.2, 8.3, 1.4], [2.2, 8.3, 1.4], [-1.0, -1.2, 1.4]]) {
+  for (const [px, pz, top] of [[-3.3, 8.3, 1.4], [2.2, 8.3, 1.4], [-1.0, -1.2, 1.4]]) {
     for (let k = 0; k < 14; k++) {
       const a = Math.random() * Math.PI * 2, r = 0.3 + Math.random() * 0.35;
       const m = new THREE.Mesh(new THREE.SphereGeometry(0.09 + Math.random() * 0.05, 8, 6), petal[k % 4]);
@@ -433,7 +446,7 @@ function applySeason(key) {
   scene.fog = new THREE.FogExp2(s.fog, s.fogD);
   sun.color.set(s.light); sun.intensity = s.sunI; hemi.color.set(s.light); hemi.intensity = s.hemiI;
   $('weatherFx').className = 'fx-' + key; $('board').className = 's-' + key;
-  if (deskSign) deskSign.textContent = `체감온도 ${s.temp} · ${s.short}`;
+  if (deskSign) deskSign.textContent = `안내 데스크 · 체감온도 ${s.temp} · ${s.short}`;
   for (const [k, g] of Object.entries(DECO)) g.visible = k === key;
   setWeather(key);
   document.querySelectorAll('#seasons button').forEach(b => b.classList.toggle('on', b.dataset.season === key));
