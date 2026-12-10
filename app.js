@@ -30,27 +30,27 @@ const ZONES = [
 
 const SEASONS = {
   // bg: 하늘색, fog/fogD: 안개(꽃가루 뿌연 공기·한파 냉기), sunI/hemiI: 빛 세기, short: 안내 데스크 표지판 문구
-  spring: { label: '봄',  temp: '18℃', alert: '꽃가루 농도 매우 높음 · 미세먼지 나쁨', short: '꽃가루 매우 높음', bg: 0xeee9c6, fog: 0xece2a6, fogD: 0.006, light: 0xfff3c8, sunI: 2.2, hemiI: 1.1, kit: ['KF94 마스크', '물티슈', '손수건'], chars: ['rider', 'buyer', 'seller', 'donor'] },
+  spring: { label: '봄',  temp: '18℃', alert: '꽃가루 농도 매우 높음 · 미세먼지 나쁨', short: '꽃가루 매우 높음', bg: 0xe6eadc, fog: 0xe6e8d2, fogD: 0.0025, light: 0xfff8e6, sunI: 2.2, hemiI: 1.1, kit: ['KF94 마스크', '물티슈', '손수건'], chars: ['rider', 'buyer', 'seller', 'donor'] },
   summer: { label: '여름', temp: '34℃', alert: '폭염경보 · 체감온도 33℃ 이상, 2시간마다 20분 휴식 의무', short: '폭염경보', bg: 0x6fbcff, fog: 0xd6ecff, fogD: 0.003, light: 0xfffbea, sunI: 3.6, hemiI: 1.25, kit: ['쿨링팩', '쿨토시', '넥쿨러', '얼음물', '이온음료', '포도당 캔디', '선크림'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
   // cycle: 배경이 아침(a)↔낮(b)을 period초마다 오가며 일교차를 보여준다
-  autumn: { label: '가을', temp: '3~19℃', alert: '일교차 16℃ · 오후 강한 비', short: '일교차 16℃', bg: 0xf0d6ad, fog: 0xf0d6ad, fogD: 0.005, light: 0xffe2b8, sunI: 2.2, hemiI: 1.1,
+  autumn: { label: '가을', temp: '3~19℃', alert: '일교차 16℃ · 오후 강한 비', short: '일교차 16℃', bg: 0xe8dfcf, fog: 0xe8dfcf, fogD: 0.003, light: 0xffeed6, sunI: 2.2, hemiI: 1.1,
     cycle: { period: 16,
-      a: { name: '아침', icon: '🌫️', t: 3,  bg: 0x9fb2c6, fog: 0xcad5e0, fogD: 0.013, light: 0xc9d8ff, sunI: 1.1, hemiI: 0.85, sun: [-30, 10, 10] },
-      b: { name: '낮',   icon: '☀️', t: 19, bg: 0xf4c784, fog: 0xf2d3a4, fogD: 0.004, light: 0xffd79a, sunI: 2.9, hemiI: 1.2,  sun: [18, 40, 12] } },
+      a: { name: '아침', icon: '🌫️', t: 3,  bg: 0xc0cad4, fog: 0xd8dee6, fogD: 0.006, light: 0xdbe3f4, sunI: 1.4, hemiI: 0.95, sun: [-30, 10, 10] },
+      b: { name: '낮',   icon: '☀️', t: 19, bg: 0xecdcc0, fog: 0xeee3d0, fogD: 0.0025, light: 0xffe9c8, sunI: 2.4, hemiI: 1.15, sun: [18, 40, 12] } },
     kit: ['우비', '얇은 담요', '따뜻한 차'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor'] },
   winter: { label: '겨울', temp: '-8℃', alert: '한파경보 · 한랭질환 주의', short: '한파경보', bg: 0xaebdd2, fog: 0xe2eaf5, fogD: 0.017, light: 0xcfe0ff, sunI: 1.3, hemiI: 1.0, kit: ['핫팩', '넥워머', '장갑', '따뜻한 음료'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
 };
 // 건물 바깥 날씨 입자. 실내에는 들어오지 않는다(쉼터 안은 깨끗하고 쾌적하다는 대비).
 // n: 개수, vy: 오르내리는 속도(+ 상승, - 하강), sway: 흔들림, drift: 바람, add: 빛나는 효과
 const WEATHER = {
-  spring: [ { n: 2600, color: 0xd99a00, size: 0.3,  opacity: 0.95, vy: -0.12, sway: 0.7, drift: 0.5 },           // 꽃가루
-            { n: 900,  color: 0xb8a000, size: 0.5,  opacity: 0.45, vy: 0.08,  sway: 0.9, drift: 0.4 },           // 떠다니는 꽃가루 뭉치
-            { n: 320,  color: 0xff8fb8, size: 0.5,  opacity: 0.95, vy: -0.7,  sway: 1.3, drift: 0.8 },           // 꽃잎
-            { n: 1500, color: 0x8c8270, size: 0.2,  opacity: 0.55, vy: 0.02,  sway: 0.4, drift: 0.3 } ],         // 미세먼지
+  spring: [ { n: 650,  color: 0xd99a00, size: 0.24, opacity: 0.45, vy: -0.12, sway: 0.7, drift: 0.5 },           // 꽃가루
+            { n: 180,  color: 0xb8a000, size: 0.45, opacity: 0.22, vy: 0.08,  sway: 0.9, drift: 0.4 },           // 떠다니는 꽃가루 뭉치
+            { n: 160,  color: 0xff8fb8, size: 0.5,  opacity: 0.8,  vy: -0.7,  sway: 1.3, drift: 0.8 },           // 꽃잎
+            { n: 350,  color: 0x8c8270, size: 0.2,  opacity: 0.28, vy: 0.02,  sway: 0.4, drift: 0.3 } ],         // 미세먼지
   summer: [ { n: 380,  color: 0xffcf5a, size: 0.6,  opacity: 0.16, vy: 0.9,   sway: 0.4, drift: 0, add: true, y0: 4, y1: 18 },  // 강한 햇빛에 반짝이는 열기
             { n: 60,   color: 0xffd36b, size: 0.35, opacity: 0.5,  vy: 0.5,   sway: 0.3, drift: 0, add: true, y0: 6, y1: 20 } ], // 반짝이는 열기
-  autumn: [ { n: 180,  color: 0xd9822b, size: 0.42, opacity: 0.9,  vy: -0.9,  sway: 1.4, drift: 0.6 },
-            { n: 120,  color: 0xb5451b, size: 0.38, opacity: 0.9,  vy: -1.0,  sway: 1.2, drift: 0.6 } ],
+  autumn: [ { n: 110,  color: 0xd9822b, size: 0.42, opacity: 0.85, vy: -0.9,  sway: 1.4, drift: 0.6 },
+            { n: 70,   color: 0xb5451b, size: 0.38, opacity: 0.85, vy: -1.0,  sway: 1.2, drift: 0.6 } ],
   winter: [ { n: 2200, color: 0xffffff, size: 0.32, opacity: 0.95, vy: -1.5,  sway: 0.5, drift: -0.4 },          // 눈
             { n: 500,  color: 0xffffff, size: 0.55, opacity: 0.9,  vy: -2.2,  sway: 0.7, drift: -0.6 } ],        // 큰 눈송이
 };
