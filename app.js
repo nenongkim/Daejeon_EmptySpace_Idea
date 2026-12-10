@@ -37,7 +37,7 @@ const SEASONS = {
 
 // scenario steps: {z: zone id, t: text, fx: side effect}
 const CHARS = {
-  worker: { ic: '👷', name: '트램 공사 노동자', color: 0xff8a3d, hardhat: true, tag: '쉼터', sub: s => s === 'winter' ? '한파 속 야간 작업, 쉴 실내가 없다' : s === 'autumn' ? '갑작스런 비, 젖은 채로 쉴 곳이 없다' : s === 'summer' ? '체감온도 34℃, 휴식 의무 20분인데 쉴 곳이 없다' : '공사장 근처에 쉴 곳이 없다',
+  worker: { ic: '👷', name: '트램 공사 노동자', color: 0xff8a3d, speed: 1, tag: '쉼터', sub: s => s === 'winter' ? '한파 속 야간 작업, 쉴 실내가 없다' : s === 'autumn' ? '갑작스런 비, 젖은 채로 쉴 곳이 없다' : s === 'summer' ? '체감온도 34℃, 휴식 의무 20분인데 쉴 곳이 없다' : '공사장 근처에 쉴 곳이 없다',
     problem: s => s === 'winter' ? '한파 속 야간 작업. 손이 얼고 쉴 실내가 없다.' : s === 'autumn' ? '갑작스런 비. 젖은 채로 쉴 곳이 없다.' : '체감온도 34℃. 2시간마다 20분 휴식이 의무지만 공사장에 쉴 그늘이 없다.',
     steps: s => [
       { z: 'entry', t: '건물 앞 쉼터 안내판을 보고 들어온다 (출입 등록 없음)' },
@@ -47,7 +47,7 @@ const CHARS = {
       { z: 'rest',  t: '냉난방 좌석에서 20분 휴식 — 휴식 의무 이행', fx: 'rest', hold: 2.2 },
       { z: 'entry', t: '현장으로 복귀한다' },
     ], result: '법이 정한 휴식 20분을 보낼 장소가 생겼다.' },
-  rider: { ic: '🛵', name: '배달 라이더', color: 0x3dd9c5, tag: '쉼터 + 순환', sub: '휴대폰 배터리 방전, 갑작스런 비',
+  rider: { ic: '🛵', name: '배달 라이더', color: 0x35506b, accent: 0x3dd9c5, speed: 1.5, tag: '쉼터 + 순환', sub: '휴대폰 배터리 방전, 갑작스런 비',
     problem: () => '배달 앱이 켜진 휴대폰이 방전 직전이고, 비가 와서 젖었다.',
     steps: () => [
       { z: 'entry', t: '쉼터로 들어온다' },
@@ -58,7 +58,7 @@ const CHARS = {
       { z: 'elev0', t: '다시 1층으로' },
       { z: 'rest',  t: '잠깐 휴식 후 배달 복귀', fx: 'rest', hold: 1.2 },
     ], result: '충전·점검·비품까지 한 곳에서 해결했다.' },
-  buyer: { ic: '💻', name: '중고 구매자', color: 0x7a4bc4, tag: '안심소', sub: '노트북 직거래, 도난품·고장 의심',
+  buyer: { ic: '💻', name: '중고 구매자', color: 0x7a4bc4, speed: 1, tag: '안심소', sub: '노트북 직거래, 도난품·고장 의심',
     problem: () => '중고 노트북 직거래. 작동 여부와 도난 여부를 현장에서 확인할 방법이 없다.',
     steps: () => [
       { z: 'entry', t: '판매자와 안심소에서 만나기로 한다' },
@@ -68,27 +68,27 @@ const CHARS = {
       { z: 'elev0', t: '1층으로 올라간다' },
       { z: 'meet',  t: '안심 만남존에서 운영 인력이 보는 가운데 거래 완료', hold: 1.2 },
     ], result: '검수 확인서가 있어 거래 뒤 분쟁이 줄어든다.' },
-  seller: { ic: '📦', name: '중고 판매자', color: 0xe05a8a, tag: '안심소', sub: '시간이 안 맞아 못 만남',
+  seller: { ic: '📦', name: '중고 판매자', color: 0xe05a8a, speed: 0.85, tag: '안심소', sub: '시간이 안 맞아 못 만남',
     problem: () => '구매자와 시간이 맞지 않아 직거래가 계속 미뤄진다.',
     steps: () => [
       { z: 'entry', t: '물건을 들고 온다' },
       { z: 'elev1', t: '지하 1층으로 내려간다' },
       { z: 'recv',  t: '맡김 거래를 접수한다' },
       { z: 'check', t: '간단 검수 후 확인서를 붙인다', fx: 'check' },
-      { z: 'locker',t: '잠금 보관함에 맡긴다 — 구매자가 나중에 찾아간다', hold: 1.4 },
+      { z: 'locker',t: '잠금 보관함에 맡긴다 — 구매자가 나중에 찾아간다', hold: 1.4, drop: 'box' },
       { z: 'elev0', t: '돌아간다' },
     ], result: '만나지 않아도 안전하게 거래가 이어진다.' },
-  donor: { ic: '🎁', name: '나눔 시민', color: 0xffc83d, tag: '순환', sub: '쓰던 선풍기·우비·담요, 버리기 아깝다',
+  donor: { ic: '🎁', name: '나눔 시민', color: 0xffc83d, speed: 1, tag: '순환', sub: '쓰던 선풍기·우비·담요, 버리기 아깝다',
     problem: () => '멀쩡한 선풍기와 우비, 담요. 받을 사람을 못 찾으면 버려진다.',
     steps: s => [
       { z: 'entry', t: '나눔 물품을 들고 온다' },
       { z: 'elev1', t: '지하 1층으로 내려간다' },
-      { z: 'recv',  t: '나눔 접수 창구에 맡긴다', fx: 'donate' },
+      { z: 'recv',  t: '나눔 접수 창구에 맡긴다', fx: 'donate', drop: 'bag' },
       { z: 'wash',  t: '세척·작동 점검·전기제품 안전 점검', hold: 1.8 },
       { z: 'elev0', t: '물품이 1층으로 올라간다' },
       { z: 'shelf', t: '나눔 선반에 진열 — 쉼터 비품이 된다', fx: 'stock', items: s === 'summer' ? ['선풍기', '우비', '수건'] : s === 'winter' ? ['담요', '장갑', '우비'] : ['우비', '담요', '보조배터리'] },
     ], result: '버려질 물건이 쉼터 비품으로 순환한다.' },
-  elder: { ic: '👵', name: '폭염 취약 노인', color: 0xb8b8ff, tag: '쉼터', sub: '어지러움, 장 보러 나왔다가 탈진',
+  elder: { ic: '👵', name: '폭염 취약 노인', color: 0xb8b8ff, speed: 0.6, scale: 0.85, lean: 0.12, tag: '쉼터', sub: '어지러움, 장 보러 나왔다가 탈진',
     problem: s => s === 'winter' ? '한파 속 외출. 손발이 차갑고 어지럽다.' : '폭염 속 외출. 어지럽고 땀이 멈췄다.',
     steps: s => [
       { z: 'entry', t: '지나가다 쉼터 안내판을 보고 들어온다' },
@@ -246,24 +246,87 @@ renderer.domElement.addEventListener('pointerup', e => {
 document.getElementById('popupClose').onclick = () => document.getElementById('popup').hidden = true;
 
 // ---------------------------------------------------------------- actors
-function makeActor(ch) {
+// --- character looks ---------------------------------------------------------
+// Each character = capsule body + head, plus a few primitive props that read from the
+// high overview camera: something on the head, one big carried item, and body size/gait.
+// Local +z is the direction the character faces. `op` = base opacity (ghost mode scales it).
+function part(parent, geo, color, x, y, z, { op = 1, rx = 0, ry = 0, rz = 0, rough = 0.55 } = {}) {
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: rough, transparent: true, opacity: op }));
+  m.material.userData.op = op; m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = op === 1; parent.add(m); return m;
+}
+const halfSphere = r => new THREE.SphereGeometry(r, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+const BOX = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+const CYL = (rt, rb, h, n = 20) => new THREE.CylinderGeometry(rt, rb, h, n);
+const pompom = (p, color, y) => part(p, new THREE.SphereGeometry(0.09, 10, 8), color, 0, y, 0);
+const LOOKS = {
+  worker(r, s) { // 노란 안전모 + 주황 조끼의 형광 반사띠 2줄 (겨울엔 넥워머)
+    part(r, halfSphere(0.37), 0xffc400, 0, 1.93, 0, { rough: 0.35 });
+    part(r, CYL(0.47, 0.47, 0.04, 24), 0xffc400, 0, 1.94, 0, { rough: 0.35 });
+    part(r, BOX(0.08, 0.06, 0.72), 0xffc400, 0, 2.26, 0, { rough: 0.35 });
+    for (const y of [1.05, 1.3]) part(r, CYL(0.435, 0.435, 0.07), 0xdfff3a, 0, y, 0, { rough: 0.2 });
+    if (s === 'winter') part(r, CYL(0.3, 0.37, 0.16), 0x2b3a55, 0, 1.6, 0);
+  },
+  rider(r, s) { // 흰 오토바이 헬멧 + 검은 바이저 + 등에 민트색 배달통 (가을·겨울엔 노란 우비)
+    part(r, new THREE.SphereGeometry(0.42, 18, 14), 0xf4f4f4, 0, 1.88, -0.02, { rough: 0.25 });
+    part(r, BOX(0.5, 0.17, 0.12), 0x15181f, 0, 1.86, 0.36, { rough: 0.1 });
+    const box = new THREE.Group(); box.position.set(0, 1.25, -0.66); r.add(box);
+    part(box, BOX(0.72, 0.62, 0.52), 0x3dd9c5, 0, 0, 0, { rough: 0.4 });
+    part(box, BOX(0.74, 0.07, 0.54), 0xffffff, 0, 0.3, 0);
+    part(box, BOX(0.3, 0.12, 0.02), 0x15181f, 0, 0.05, -0.27);
+    if (s === 'autumn' || s === 'winter') part(r, CYL(0.48, 0.58, 1.15), 0xffe14d, 0, 0.95, 0, { op: 0.55 });
+  },
+  buyer(r) { // 보라 야구모자(챙 앞) + 손에 휴대폰 + 크로스백
+    part(r, halfSphere(0.36), 0x4b2390, 0, 1.9, 0);
+    part(r, BOX(0.36, 0.03, 0.28), 0x4b2390, 0, 1.93, 0.4);
+    part(r, BOX(0.14, 0.24, 0.02), 0x15181f, 0.22, 1.38, 0.47, { rx: -0.6, rough: 0.2 });
+    part(r, BOX(0.1, 0.24, 0.1), 0xffe0c2, 0.22, 1.22, 0.42, { rx: -0.9 }); // 손목
+    part(r, new THREE.TorusGeometry(0.47, 0.025, 6, 28), 0x3a2a20, 0, 1.15, 0, { rx: Math.PI / 2, rz: 0.55 });
+    part(r, BOX(0.14, 0.26, 0.32), 0x5a3d2b, -0.46, 0.85, 0.05);
+  },
+  seller(r) { // 짧은 머리 + 두 팔로 품에 안은 택배 상자 (보관함에 맡기면 빈손)
+    part(r, halfSphere(0.355), 0x2b211b, 0, 1.88, -0.01);
+    const box = new THREE.Group(); box.name = 'box'; r.add(box);
+    part(box, BOX(0.66, 0.5, 0.46), 0xc69a5b, 0, 1.15, 0.6, { rough: 0.9 });
+    part(box, BOX(0.11, 0.02, 0.47), 0xeadcae, 0, 1.41, 0.6);
+    for (const x of [-0.36, 0.36]) part(box, CYL(0.08, 0.08, 0.5, 10), 0xe05a8a, x, 1.2, 0.32, { rx: Math.PI / 2 });
+  },
+  donor(r, s) { // 빨간 비니 + 옆구리에 종이 쇼핑백 (담요·우산이 삐죽, 접수 창구에서 내려놓음)
+    part(r, halfSphere(0.37), 0xd9534f, 0, 1.9, 0, { rough: 0.9 });
+    part(r, CYL(0.37, 0.37, 0.1), 0xb8403c, 0, 1.92, 0, { rough: 0.9 });
+    pompom(r, 0xffffff, 2.3);
+    const bag = new THREE.Group(); bag.name = 'bag'; r.add(bag);
+    part(bag, BOX(0.24, 0.55, 0.48), 0xd8b47a, 0.62, 0.8, 0, { rough: 0.9 });
+    part(bag, new THREE.TorusGeometry(0.13, 0.02, 6, 16, Math.PI), 0x8a6a3a, 0.62, 1.07, 0, { ry: Math.PI / 2 });
+    part(bag, BOX(0.18, 0.2, 0.2), s === 'winter' ? 0xa9c3ff : 0x4f7fd9, 0.62, 1.12, 0.1, { rough: 0.9 });
+    part(bag, CYL(0.025, 0.025, 0.55, 8), 0xd94b5f, 0.62, 1.2, -0.12, { rz: 0.15 });
+  },
+  elder(r, s) { // 작은 키 + 흰 머리 + 밀짚모자(겨울엔 털모자) + 지팡이
+    part(r, halfSphere(0.355), 0xeeeeee, 0, 1.87, -0.02);
+    if (s === 'winter') {
+      part(r, halfSphere(0.38), 0x8b2f3c, 0, 1.92, 0, { rough: 0.95 });
+      part(r, CYL(0.38, 0.38, 0.12), 0x6e2430, 0, 1.94, 0, { rough: 0.95 });
+      pompom(r, 0xf3e6d0, 2.32);
+    } else {
+      part(r, CYL(0.62, 0.62, 0.03, 28), 0xe8cf8a, 0, 2.02, 0, { rough: 0.9 });
+      part(r, CYL(0.3, 0.33, 0.24, 20), 0xe8cf8a, 0, 2.14, 0, { rough: 0.9 });
+      part(r, CYL(0.335, 0.335, 0.06, 20), 0x8b5a2b, 0, 2.06, 0);
+    }
+    part(r, CYL(0.03, 0.03, 1.05, 8), 0x6b4423, 0.52, 0.52, 0.3);
+    part(r, BOX(0.22, 0.05, 0.05), 0x6b4423, 0.45, 1.04, 0.3);
+  },
+};
+function makeActor(ch, key, season) {
   const g = new THREE.Group(); const inner = new THREE.Group(); g.add(inner);
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 0.9, 6, 14), new THREE.MeshStandardMaterial({ color: ch.color, roughness: 0.5, transparent: true }));
-  body.position.y = 0.9; body.castShadow = true; inner.add(body);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffe0c2, transparent: true }));
-  head.position.y = 1.85; head.castShadow = true; inner.add(head);
-  if (ch.hardhat) { // 공사장 안전모: 노란 돔 + 챙 + 가운데 줄
-    const hatMat = new THREE.MeshStandardMaterial({ color: 0xffc400, roughness: 0.35, transparent: true });
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.37, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), hatMat);
-    dome.position.y = 1.93; dome.castShadow = true; inner.add(dome);
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.04, 24), hatMat);
-    brim.position.y = 1.94; brim.castShadow = true; inner.add(brim);
-    const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.72), hatMat);
-    ridge.position.y = 2.26; ridge.castShadow = true; inner.add(ridge);
-  }
-  const el = document.createElement('div'); el.className = 'clabel'; el.innerHTML = `${ch.ic} ${ch.name} <span class="pb">⚠</span>`;
-  const lo = new CSS2DObject(el); lo.position.y = 2.5; inner.add(lo);
-  g.userData = { label: el, body, head, inner, ch, ghost: false, base: `${ch.ic} ${ch.name} <span class="pb">⚠</span>` };
+  const rig = new THREE.Group(); inner.add(rig); // bobs and leans; label stays steady on `inner`
+  rig.scale.setScalar(ch.scale || 1); rig.rotation.x = ch.lean || 0;
+  const body = part(rig, new THREE.CapsuleGeometry(0.42, 0.9, 6, 14), ch.color, 0, 0.9, 0, { rough: 0.5 });
+  const head = part(rig, new THREE.SphereGeometry(0.34, 16, 12), 0xffe0c2, 0, 1.85, 0);
+  LOOKS[key]?.(rig, season);
+  const tag = `#${(ch.accent ?? ch.color).toString(16).padStart(6, '0')}`;
+  const el = document.createElement('div'); el.className = 'clabel'; el.style.borderColor = tag; el.style.boxShadow = `inset 3px 0 0 ${tag}`;
+  el.innerHTML = `${ch.ic} ${ch.name} <span class="pb">⚠</span>`;
+  const lo = new CSS2DObject(el); lo.position.y = 2.5 * (ch.scale || 1) + 0.1; inner.add(lo);
+  g.userData = { label: el, body, head, inner, rig, ch, ghost: false, base: `${ch.ic} ${ch.name} <span class="pb">⚠</span>` };
   return g;
 }
 // when the actor's floor is hidden, show a translucent ghost at the visible floor's level
@@ -272,13 +335,13 @@ function updateGhost(a) {
   const hidden = !floors[onF].visible;
   a.actor.visible = true;
   u.inner.position.y = hidden ? FLOOR_Y[onF === '1F' ? 'B1' : '1F'] - FLOOR_Y[onF] : 0;
-  u.inner.traverse(m => { if (m.isMesh) { m.material.opacity = hidden ? 0.3 : 1; m.castShadow = !hidden; } });
+  u.inner.traverse(m => { if (m.isMesh) { const op = m.material.userData.op ?? 1; m.material.opacity = op * (hidden ? 0.3 : 1); m.castShadow = !hidden && op === 1; } });
   if (hidden !== u.ghost) { u.ghost = hidden; if (!a.done) u.label.innerHTML = hidden ? `${u.base} <span class="where">${onF}에 있음</span>` : u.base; }
 }
 function runScenario(key) {
   const ch = CHARS[key], s = state.season;
   const steps = ch.steps(s);
-  const actor = makeActor(ch);
+  const actor = makeActor(ch, key, s);
   actor.position.copy(zonePos('entry')); actor.position.z += 2.5;
   scene.add(actor);
   const a = { key, ch, season: s, steps, i: -1, actor, t: 0, from: actor.position.clone(), to: actor.position.clone(), hold: 0, done: false, log: [] };
@@ -302,6 +365,8 @@ function nextStep(a) {
 }
 function arrive(a) {
   const st = a.steps[a.i];
+  a.actor.userData.rig.position.y = 0;
+  if (st.drop) { const prop = a.actor.userData.rig.getObjectByName(st.drop); if (prop) prop.visible = false; } // 상자·쇼핑백을 내려놓는다
   if (st.fx) applyFx(a, st);
   renderScenario(a);
 }
@@ -408,7 +473,7 @@ function renderFirstPerson(x, w, h, dt) {
     const d = new THREE.Vector3().subVectors(a.to, a.from); d.y = 0;
     if (d.lengthSq() > 1e-4) fp.dir.lerp(d.normalize(), Math.min(1, dt * 5)).normalize();
     const p = a.actor.position;
-    fpCam.position.set(p.x, p.y + 1.75, p.z).addScaledVector(fp.dir, 0.4);
+    fpCam.position.set(p.x, p.y + 1.75 * (a.ch.scale || 1), p.z).addScaledVector(fp.dir, 0.4);
     fpCam.lookAt(fpCam.position.x + fp.dir.x, fpCam.position.y - 0.12, fpCam.position.z + fp.dir.z);
   } else { // 대기 화면: 주출입구에서 아트리움 안쪽을 바라본다
     const e = zonePos('entry'); fpCam.position.set(e.x, e.y + 1.7, e.z - 1.2); fpCam.lookAt(e.x - 1.5, e.y + 1.3, e.z - 8);
@@ -429,10 +494,13 @@ function tick() {
     if (a.done) continue;
     updateGhost(a);
     if (!a.arrived) {
-      const dist = a.from.distanceTo(a.to); a.t += dt * 4.5 / Math.max(dist, 1);
+      const dist = a.from.distanceTo(a.to); a.t += dt * 4.5 * (a.ch.speed || 1) / Math.max(dist, 1);
       const k = Math.min(1, a.t), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       a.actor.position.lerpVectors(a.from, a.to, e);
-      a.actor.userData.body.position.y = 0.9 + Math.abs(Math.sin(a.t * dist * 2.2)) * 0.12;
+      a.actor.userData.rig.position.y = Math.abs(Math.sin(a.t * dist * 2.2)) * 0.12;
+      // 걷는 방향을 바라보도록 부드럽게 회전
+      const dx = a.to.x - a.from.x, dz = a.to.z - a.from.z;
+      if (dx * dx + dz * dz > 1e-4) { const yaw = Math.atan2(dx, dz); let dy = yaw - a.actor.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); a.actor.rotation.y += dy * Math.min(1, raw * 10); }
       if (k >= 1) { a.arrived = true; a.t = 0; arrive(a); }
     } else { a.t += dt; if (a.t >= a.hold) nextStep(a); }
   }
