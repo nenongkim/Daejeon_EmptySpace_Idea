@@ -31,7 +31,7 @@ const ZONES = [
 const SEASONS = {
   // bg: 하늘색, fog/fogD: 안개(꽃가루 뿌연 공기·한파 냉기), sunI/hemiI: 빛 세기, short: 안내 데스크 표지판 문구
   spring: { label: '봄',  temp: '18℃', alert: '꽃가루 농도 매우 높음 · 미세먼지 나쁨', short: '꽃가루 매우 높음', bg: 0xeee9c6, fog: 0xece2a6, fogD: 0.006, light: 0xfff3c8, sunI: 2.2, hemiI: 1.1, kit: ['KF94 마스크', '보호 안경', '물티슈', '손수건'], chars: ['rider', 'buyer', 'seller', 'donor'] },
-  summer: { label: '여름', temp: '34℃', alert: '폭염경보 · 미세먼지 나쁨 · 체감온도 33℃ 이상, 2시간마다 20분 휴식 의무', short: '폭염경보 · 미세먼지 나쁨', bg: 0xf2a56a, fog: 0xe8b48a, fogD: 0.004, light: 0xffe6c4, sunI: 2.7, hemiI: 1.15, kit: ['KF94 마스크', '쿨링팩', '쿨토시', '넥쿨러', '얼음물', '이온음료', '포도당 캔디', '선크림'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
+  summer: { label: '여름', temp: '34℃', alert: '폭염경보 · 체감온도 33℃ 이상, 2시간마다 20분 휴식 의무', short: '폭염경보', bg: 0xf2a56a, fog: 0xe8b48a, fogD: 0.004, light: 0xffe6c4, sunI: 2.7, hemiI: 1.15, kit: ['쿨링팩', '쿨토시', '넥쿨러', '얼음물', '이온음료', '포도당 캔디', '선크림'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
   autumn: { label: '가을', temp: '9℃',  alert: '큰 일교차 · 오후 강한 비', short: '큰 일교차', bg: 0xf0d6ad, fog: 0xf0d6ad, fogD: 0.005, light: 0xffe2b8, sunI: 2.2, hemiI: 1.1, kit: ['우비', '얇은 담요', '따뜻한 차'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor'] },
   winter: { label: '겨울', temp: '-8℃', alert: '한파경보 · 한랭질환 주의', short: '한파경보', bg: 0xaebdd2, fog: 0xe2eaf5, fogD: 0.017, light: 0xcfe0ff, sunI: 1.3, hemiI: 1.0, kit: ['핫팩', '넥워머', '장갑', '따뜻한 음료'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
 };
@@ -42,9 +42,7 @@ const WEATHER = {
             { n: 900,  color: 0xb8a000, size: 0.5,  opacity: 0.45, vy: 0.08,  sway: 0.9, drift: 0.4 },           // 떠다니는 꽃가루 뭉치
             { n: 320,  color: 0xff8fb8, size: 0.5,  opacity: 0.95, vy: -0.7,  sway: 1.3, drift: 0.8 },           // 꽃잎
             { n: 1500, color: 0x8c8270, size: 0.2,  opacity: 0.55, vy: 0.02,  sway: 0.4, drift: 0.3 } ],         // 미세먼지
-  summer: [ { n: 3200, color: 0x7d7466, size: 0.22, opacity: 0.6,  vy: 0.02,  sway: 0.4, drift: 0.3 },           // 미세먼지 (건물 밖에만)
-            { n: 900,  color: 0x9b9080, size: 0.45, opacity: 0.25, vy: 0.05,  sway: 0.6, drift: 0.3 },           // 뿌연 먼지 덩어리
-            { n: 600,  color: 0xff6a1a, size: 0.7,  opacity: 0.2,  vy: 1.1,   sway: 0.5, drift: 0, add: true, y0: 4, y1: 18 },  // 아지랑이
+  summer: [ { n: 850,  color: 0xff6a1a, size: 0.7,  opacity: 0.22, vy: 1.1,   sway: 0.5, drift: 0, add: true, y0: 4, y1: 18 },  // 아지랑이 (더위만 표현)
             { n: 120,  color: 0xfff1a8, size: 0.35, opacity: 0.8,  vy: 0.5,   sway: 0.3, drift: 0, add: true, y0: 6, y1: 20 } ], // 반짝이는 열기
   autumn: [ { n: 180,  color: 0xd9822b, size: 0.42, opacity: 0.9,  vy: -0.9,  sway: 1.4, drift: 0.6 },
             { n: 120,  color: 0xb5451b, size: 0.38, opacity: 0.9,  vy: -1.0,  sway: 1.2, drift: 0.6 } ],
