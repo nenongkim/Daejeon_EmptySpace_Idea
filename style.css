@@ -30,13 +30,14 @@ main{display:grid;grid-template-columns:1fr 340px;min-height:0}
 #weatherFx{position:absolute;inset:0;pointer-events:none;z-index:1;transition:opacity .6s}
 /* 가운데(건물 내부)는 비워 두고 가장자리만 물들여 실내 구조가 잘 보이게 한다 */
 .fx-spring{background:radial-gradient(ellipse at 50% 0%,rgba(255,226,80,.3),transparent 45%),radial-gradient(ellipse at center,transparent 55%,rgba(230,205,90,.4) 100%)}
-.fx-summer{background:radial-gradient(circle at 58% -4%,rgba(255,252,220,.9) 0 40px,rgba(255,190,80,.45) 100px,transparent 28%),radial-gradient(ellipse at center,transparent 55%,rgba(255,110,40,.38) 100%);animation:heat 1.8s ease-in-out infinite alternate}
+.fx-summer{background:radial-gradient(circle at 62% 0%,#fff 0 60px,rgba(255,253,228,.95) 90px,rgba(255,246,190,.55) 190px,rgba(255,240,170,.2) 320px,transparent 60%),linear-gradient(rgba(255,255,240,.1),rgba(255,255,240,.04));animation:heat 2.4s ease-in-out infinite alternate}
+#weatherFx.fx-summer::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 62% 0%,rgba(255,253,230,.4) 0 3deg,transparent 3deg 11deg);-webkit-mask-image:radial-gradient(circle at 62% 0%,#000 0,transparent 60%);mask-image:radial-gradient(circle at 62% 0%,#000 0,transparent 60%)}
 .fx-autumn{background:linear-gradient(rgba(255,190,110,.12),rgba(255,160,90,.1))}
 .fx-winter{background:radial-gradient(ellipse at center,transparent 50%,rgba(215,232,255,.6) 100%),linear-gradient(rgba(200,220,255,.16),rgba(200,220,255,.16));box-shadow:inset 0 0 90px rgba(255,255,255,.75)}
 @keyframes heat{from{opacity:.72}to{opacity:1}}
 #board.s-spring .temp{color:#ffe066}
-#board.s-summer .temp{color:#ff6a3d}
-#board.s-summer .alert{color:#ff8a6a;font-weight:700}
+#board.s-summer .temp{color:#ffd23f}
+#board.s-summer .alert{color:#ffe28a;font-weight:700}
 #board.s-autumn .temp{color:#ffc27a}
 #board.s-winter .temp{color:#8fd0ff}
 #board.s-winter .alert{color:#b8e0ff;font-weight:700}
