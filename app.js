@@ -15,14 +15,14 @@ const ZONES = [
   { id: 'kit',     floor: '1F', kind: 'sh', name: '계절 키트 배부대',   x: 4.5,  z: -6.5, w: 8,   d: 3.5,desc: '계절별 대비 키트. 의약외품과 생활용품만 두고, 의약품이 필요한 사람은 약국·보건소로 안내한다.' },
   { id: 'aid',     floor: '1F', kind: 'sh', name: '정수기·충전·응급 코너', x: 4.5, z: -2.5, w: 8, d: 3.5,desc: '정수기, 휴대폰 충전, 구급함, 온열·한랭 증상 체크표, 119·서구보건소 연계 안내.' },
   { id: 'meet',    floor: '1F', kind: 'tr', name: '안심 만남존',       x: -6.5, z: 2.5,  w: 8,   d: 5,  desc: '운영 인력이 있는 실내 거래 테이블. 지하 검수를 마친 물건을 여기서 거래한다.' },
-  { id: 'shelf',   floor: '1F', kind: 'ci', name: '나눔 선반',         x: 4.5,  z: 2.5,  w: 8,   d: 5,  desc: '검수·세척을 통과한 나눔 물품. 우산, 담요, 보조배터리 등을 쉼터 이용자가 자유롭게 쓴다.' },
-  { id: 'desk',    floor: '1F', kind: 'gy', name: '안내 데스크',       x: -7,   z: 7,    w: 6,   d: 2.5,desc: '체감온도와 특보 안내판. 출입 등록 없이 이용한다.' },
+  { id: 'shelf',   floor: '1F', kind: 'ci', name: '나눔 선반',         x: 4.5,  z: 2.5,  w: 8,   d: 5,  desc: '검수·세척을 통과한 나눔 물품. 우비, 담요, 보조배터리 등을 쉼터 이용자가 자유롭게 쓰고, 빌린 물품은 다시 선반으로 돌아온다.' },
+  { id: 'desk',    floor: '1F', kind: 'gy', name: '안내 데스크',       x: -7,   z: 7,    w: 6,   d: 2.5,desc: '체감온도와 특보 안내판. 출입 등록 없이 이용한다. 운영 시간은 쉼터 평일 07:00~19:00, 안심소 평일 10:00~20:00이며, 주말은 지하 1층만 사전 예약제로 연다.' },
   { id: 'elev1',   floor: '1F', kind: 'gy', name: '엘리베이터·계단',   x: 7,    z: 7,    w: 5,   d: 2.5,desc: '지하 1층 안심소로 이동한다.' },
   { id: 'entry',   floor: '1F', kind: 'en', name: '주출입구',          x: -1,   z: 8.6,  w: 4,   d: 0.6,desc: '건물 앞 쉼터 안내판. 출입 절차 없이 바로 들어온다.' },
   // B1
   { id: 'elev0',   floor: 'B1', kind: 'gy', name: '엘리베이터·계단',   x: -7.5, z: -6.5, w: 5,   d: 3,  desc: '1층 아트리움과 연결된다.' },
   { id: 'recv',    floor: 'B1', kind: 'tr', name: '접수·대기',         x: 2.5,  z: -6.5, w: 13,  d: 3,  desc: '검수 예약 확인과 나눔 물품 접수 창구. 순환 구조의 출발점.' },
-  { id: 'check',   floor: 'B1', kind: 'tr', name: '전자기기 검수대',   x: -4.5, z: -1.5, w: 11,  d: 5.5,desc: '작동, 배터리 성능, 분실·도난 조회, 계정 잠금 해제 확인. 검수 확인서를 발급한다. 대학생 서포터즈가 운영한다.' },
+  { id: 'check',   floor: 'B1', kind: 'tr', name: '전자기기 검수대',   x: -4.5, z: -1.5, w: 11,  d: 5.5,desc: '작동, 배터리 성능, 분실·도난 조회, 계정 잠금 해제 확인. 검수 확인서를 발급한다. 대학생 서포터즈가 운영한다. 확인서는 검수 시점의 상태만 기록하며 거래를 보증하지 않는다.' },
   { id: 'locker',  floor: 'B1', kind: 'tr', name: '맡김 거래 보관함',  x: 5.5,  z: -1.5, w: 7,   d: 5.5,desc: '판매자가 맡기고 구매자가 찾아가는 잠금 보관함.' },
   { id: 'wash',    floor: 'B1', kind: 'ci', name: '나눔 물품 세척·정비', x: -4.5, z: 4.5, w: 11, d: 5,  desc: '세척, 작동 점검, 전기제품 안전 점검. 통과한 물품은 1층 나눔 선반으로 간다. 음식류는 받지 않는다.' },
   { id: 'store',   floor: 'B1', kind: 'gy', name: '키트·비품 창고',    x: 5.5,  z: 4.5,  w: 7,   d: 5,  desc: '계절 키트 재고와 나눔 물품 보관.' },
@@ -62,7 +62,7 @@ const CHARS = {
     steps: s => [
       { z: 'entry', t: '건물 앞 쉼터 안내판을 보고 들어온다 (출입 등록 없음)' },
       { z: 'desk',  t: '안내판에서 체감온도와 특보를 확인한다' },
-      { z: 'kit',   t: s === 'winter' ? '계절 키트: 핫팩·넥워머를 받는다' : s === 'autumn' ? '계절 키트: 우비·따뜻한 차를 받는다' : '계절 키트: 쿨링팩·이온음료를 받는다' },
+      { z: 'kit',   t: s === 'winter' ? '계절 키트: 핫팩·넥워머를 받는다' : s === 'autumn' ? '계절 키트: 우비·따뜻한 차를 받는다' : '계절 키트: 쿨링팩·이온음료를 받는다', fx: 'kit' },
       { z: 'aid',   t: '온열·한랭 증상 체크표로 상태를 확인한다' },
       { z: 'rest',  t: '냉난방 좌석에서 20분 휴식 — 휴식 의무 이행', fx: 'rest', hold: 2.2 },
       { z: 'entry', t: '현장으로 복귀한다' },
@@ -108,19 +108,19 @@ const CHARS = {
       { z: 'elev0', t: '물품이 1층으로 올라간다' },
       { z: 'shelf', t: '나눔 선반에 진열 — 쉼터 비품이 된다', fx: 'stock', items: s === 'summer' ? ['선풍기', '우비', '수건'] : s === 'winter' ? ['담요', '장갑', '우비'] : ['우비', '담요', '보조배터리'] },
     ], result: '버려질 물건이 쉼터 비품으로 순환한다.' },
-  elder: { ic: '👵', name: '폭염 취약 노인', color: 0xb8b8ff, speed: 0.6, scale: 0.85, lean: 0.12, tag: '쉼터', sub: '어지러움, 장 보러 나왔다가 탈진',
+  elder: { ic: '👵', name: '더위·추위 취약 노인', color: 0xb8b8ff, speed: 0.6, scale: 0.85, lean: 0.12, tag: '쉼터', sub: s => s === 'winter' ? '손발이 차고 어지러움, 장 보러 나왔다가 탈진' : '어지러움, 장 보러 나왔다가 탈진',
     problem: s => s === 'winter' ? '한파 속 외출. 손발이 차갑고 어지럽다.' : '폭염 속 외출. 어지럽고 땀이 멈췄다.',
     steps: s => [
       { z: 'entry', t: '지나가다 쉼터 안내판을 보고 들어온다' },
       { z: 'rest',  t: '좌석에 앉아 쉰다', fx: 'rest' },
       { z: 'aid',   t: s === 'winter' ? '따뜻한 음료 · 증상 체크' : '얼음물 · 온열질환 증상 체크' },
-      { z: 'shelf', t: '나눔 선반에서 담요를 빌린다', fx: 'useShelf', need: ['담요', '수건'] },
+      { z: 'shelf', t: '나눔 선반에서 담요나 수건을 빌린다', fx: 'useShelf', need: ['담요', '수건'], back: true },
       { z: 'aid',   t: '증상이 이어지면 서구보건소·119로 연계한다', hold: 1.2 },
     ], result: '위험 신호를 빨리 잡고 보건소로 연결한다.' },
 };
 
 // ---------------------------------------------------------------- state
-const state = { speed: 1, season: 'summer', floorView: 'all', shelf: [], stats: { visit: 0, check: 0, donate: 0, loop: 0 }, badges: new Set(), workerRests: 0, actors: [] };
+const state = { speed: 1, season: 'summer', floorView: 'all', shelf: [], stats: { visit: 0, check: 0, donate: 0, loop: 0, kit: 0, stocked: 0 }, badges: new Set(), workerRests: 0, actors: [] };
 
 // ---------------------------------------------------------------- three setup
 const stage = document.getElementById('stage');
@@ -488,10 +488,11 @@ function applyFx(a, st) {
   if (st.fx === 'rest') { S.visit++; if (a.key === 'worker' && a.season === 'summer') { state.workerRests++; if (state.workerRests >= 2) badge('휴식 의무 이행 (2시간마다 20분)'); } }
   if (st.fx === 'check') S.check++;
   if (st.fx === 'donate') S.donate++;
-  if (st.fx === 'stock') { state.shelf.push(...st.items); renderShelf(); badge('첫 나눔 → 선반 진열'); }
+  if (st.fx === 'kit') S.kit++;
+  if (st.fx === 'stock') { state.shelf.push(...st.items); S.stocked += st.items.length; renderShelf(); badge('첫 나눔 → 선반 진열'); }
   if (st.fx === 'useShelf') {
     const idx = state.shelf.findIndex(x => st.need.includes(x));
-    if (idx >= 0) { const item = state.shelf.splice(idx, 1)[0]; S.loop++; st.t += ` — 「${item}」 사용 (순환 +1)`; renderShelf(); badge('순환 1회 달성'); if (S.loop >= 3) badge('순환 3회 — 운영비 절감 효과'); }
+    if (idx >= 0) { const item = state.shelf.splice(idx, 1)[0]; S.loop++; if (st.back) a.borrowed = item; st.t += ` — 「${item}」 ${st.back ? '대여' : '사용'} (순환 +1)`; renderShelf(); badge('순환 1회 달성'); if (S.loop >= 3) badge('순환 3회 — 운영비 절감 효과'); }
     else st.t += ' — 선반이 비어 있어 비치 물품으로 대체 (나눔 시민을 먼저 배치하면 순환)';
   }
   renderStats();
@@ -507,13 +508,19 @@ function removeActor(a) {
 }
 function finish(a) {
   a.done = true; a.actor.userData.label.innerHTML = `${a.ch.ic} ${a.ch.name} <span class="ok">✓</span>`; updateGhost(a);
+  if (a.borrowed) { state.shelf.push(a.borrowed); renderShelf(); a.note = ` 빌린 「${a.borrowed}」 반납 — 선반으로 돌아가 다음 이용자가 쓴다.`; }
   renderScenario(a);
   setTimeout(() => { if (a.cancelled) return; removeActor(a); state.actors = state.actors.filter(x => x !== a); document.querySelector(`.card[data-key="${a.key}"]`)?.classList.remove('busy'); }, 2500);
 }
 
 // ---------------------------------------------------------------- UI
 const $ = id => document.getElementById(id);
-function renderStats() { $('sVisit').textContent = state.stats.visit; $('sCheck').textContent = state.stats.check; $('sDonate').textContent = state.stats.donate; $('sLoop').textContent = state.stats.loop; }
+function renderStats() {
+  const S = state.stats;
+  $('sVisit').textContent = S.visit; $('sCheck').textContent = S.check; $('sDonate').textContent = S.donate; $('sKit').textContent = S.kit; $('sLoop').textContent = S.loop;
+  // 기획서 대표 지표: 나눔 물품의 쉼터 재사용 비율 = 재사용 횟수 / 선반에 올라간 물품 수
+  $('reuse').textContent = S.stocked ? `재사용 비율 ${S.loop}/${S.stocked} (${Math.round(S.loop / S.stocked * 100)}%)` : '재사용 비율 —';
+}
 function renderShelf() { const el = $('shelfItems'); el.innerHTML = state.shelf.length ? state.shelf.map(x => `<span>${x}</span>`).join('') : '<span class="empty">아직 비어 있어요. 나눔 시민을 배치해 보세요.</span>'; }
 function badge(t) { if (state.badges.has(t)) return; state.badges.add(t); $('badgeList').innerHTML = [...state.badges].map(b => `<span>🏅 ${b}</span>`).join(''); }
 function scenarioTarget() { return state.split && fp.who ? fp.who : state.actors.at(-1); }
@@ -521,7 +528,7 @@ function renderScenario(a) {
   // 패널은 1인칭 분할 중이면 지금 1인칭으로 보고 있는 캐릭터, 아니면 가장 최근에 배치한 캐릭터를 보여 준다.
   if (!a || a !== scenarioTarget()) return;
   const li = a.steps.map((st, i) => `<li class="${i < a.i || a.done ? 'done' : i === a.i ? 'now' : ''}"><i></i><span>${st.t}</span></li>`).join('');
-  $('scenarioBody').innerHTML = `<h4>${a.ch.ic} ${a.ch.name}</h4><div class="problem">⚠ ${a.ch.problem(a.season)}</div><ol>${li}</ol>${a.done ? `<div class="result">✓ ${a.ch.result}</div>` : ''}`;
+  $('scenarioBody').innerHTML = `<h4>${a.ch.ic} ${a.ch.name}</h4><div class="problem">⚠ ${a.ch.problem(a.season)}</div><ol>${li}</ol>${a.done ? `<div class="result">✓ ${a.ch.result}${a.note || ''}</div>` : ''}`;
 }
 function renderDeck() {
   const allowed = SEASONS[state.season].chars;
@@ -578,7 +585,7 @@ document.querySelectorAll('#speed button').forEach(b => b.onclick = () => { stat
 function resetSim() {
   for (const a of state.actors) { a.cancelled = true; removeActor(a); }
   state.actors = []; fp.pick = null;
-  state.shelf = []; state.stats = { visit: 0, check: 0, donate: 0, loop: 0 }; state.badges.clear(); state.workerRests = 0;
+  state.shelf = []; state.stats = { visit: 0, check: 0, donate: 0, loop: 0, kit: 0, stocked: 0 }; state.badges.clear(); state.workerRests = 0;
   renderStats(); renderShelf(); renderDeck();
   $('badgeList').innerHTML = '<span class="empty">없음</span>';
   $('scenarioBody').innerHTML = '<p class="empty">아래 카드에서 이용자를 골라 배치하면 문제 상황과 해결 과정이 재생돼요.</p>';
