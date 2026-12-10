@@ -464,7 +464,9 @@ function renderFpMenu() {
     ? active.map((x, i) => `<button data-i="${i}" class="${x === fp.who ? 'on' : ''}">${x.ch.ic} ${x.ch.name}</button>`).join('')
     : '<span class="empty">진행 중인 캐릭터가 없어요</span>';
   $('fpMenu').querySelectorAll('button').forEach(b => b.onclick = e => {
-    e.stopPropagation(); fp.pick = active[+b.dataset.i]; $('fpMenu').hidden = true;
+    // 고른 항목을 바로 파란색으로 표시하고, 목록은 열어 둔다 (바깥이나 표시를 누르면 닫힘)
+    e.stopPropagation(); fp.pick = active[+b.dataset.i];
+    $('fpMenu').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
   });
 }
 $('fpTag').onclick = e => { e.stopPropagation(); const m = $('fpMenu'); m.hidden = !m.hidden; if (!m.hidden) renderFpMenu(); };
