@@ -109,3 +109,22 @@ main{display:grid;grid-template-columns:1fr 340px;min-height:0}
 .sign{font-size:10px;font-weight:700;color:#fff;background:rgba(10,15,28,.55);padding:1px 6px;border-radius:4px;white-space:nowrap;pointer-events:none}
 .sign.aidsign{background:#19a974;font-size:11px;box-shadow:0 0 12px #3dffb0}
 .clabel .where{color:#ffd98a;font-weight:600;font-size:11px}
+
+/* 첫 방문 안내 (guide.js): 화살표가 눌러 볼 곳을 짚는다. 어둡게 덮은 부분도 클릭은 그대로 통과한다 */
+#guide{position:fixed;inset:0;z-index:20;pointer-events:none}
+#guide .g-ring{position:fixed;border:3px solid #ffd23f;border-radius:14px;box-shadow:0 0 0 9999px rgba(8,12,22,.55),0 0 18px 4px rgba(255,210,63,.75);transition:all .25s ease;animation:gpulse 1.4s ease-in-out infinite}
+#guide .g-arrow{position:fixed;width:48px;height:64px;transform:rotate(var(--rot));transition:left .25s,top .25s}
+#guide .g-arrow svg{display:block;width:100%;height:100%;fill:#ffd23f;filter:drop-shadow(0 2px 6px rgba(0,0,0,.55));animation:gbounce .9s ease-in-out infinite}
+#guide .g-tap{position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#ffd23f;box-shadow:0 0 0 0 rgba(255,210,63,.7);animation:gtap 1.3s ease-out infinite}
+#guide.at-center::before{content:"";position:fixed;inset:0;background:rgba(8,12,22,.28)}
+#guide .g-bubble{position:fixed;width:min(300px,calc(100vw - 24px));background:#fff;color:#1b2333;border-radius:14px;padding:14px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.45);pointer-events:auto;transition:left .25s,top .25s}
+#guide .g-step{font-size:11px;font-weight:700;color:#2457C5;margin-bottom:4px}
+#guide h4{font-size:16px;font-weight:800;margin-bottom:6px;line-height:1.35}
+#guide p{font-size:13px;line-height:1.5;color:#4a5568}
+#guide .g-btns{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+#guide .g-skip{background:none;border:none;color:#8a94a8;font-size:12px;padding:4px 2px}
+#guide .g-next{background:#2457C5;color:#fff;border:none;border-radius:20px;padding:7px 16px;font-size:13px;font-weight:700}
+#guideBtn{background:#3a2b12!important;border-color:#7a5a1f!important;color:#ffd98a!important}
+@keyframes gbounce{0%,100%{transform:translateY(-6px)}50%{transform:translateY(6px)}}
+@keyframes gpulse{0%,100%{box-shadow:0 0 0 9999px rgba(8,12,22,.55),0 0 14px 2px rgba(255,210,63,.6)}50%{box-shadow:0 0 0 9999px rgba(8,12,22,.55),0 0 26px 8px rgba(255,210,63,.95)}}
+@keyframes gtap{0%{box-shadow:0 0 0 0 rgba(255,210,63,.75)}100%{box-shadow:0 0 0 34px rgba(255,210,63,0)}}
