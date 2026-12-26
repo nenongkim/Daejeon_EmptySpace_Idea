@@ -34,7 +34,7 @@ python -m http.server 8765
 
 ## 발표용 QR
 
-배포 주소는 `https://daejeon-emptyspace-idea-nenong.vercel.app` 이다. 상위 폴더의 `쉬다가슈_프로토타입_QR.png`(또는 `.svg`, 설명 포함 버전 `_설명포함.png`)가 이 주소의 QR이다.
+배포 주소는 `https://daejeon-emptyspace-idea-nenong.vercel.app` 이다. 상위 폴더의 `쉬다가슈_프로토타입_QR.png`(또는 `.svg`)가 이 주소의 QR이다.
 발표 자료(Canva·PPT)에 이미지를 넣은 뒤 이미지에 같은 주소를 **링크**로 걸면, 노트북에서는 클릭으로, 휴대폰에서는 카메라 스캔으로 접속한다. 주소를 바꾸면 QR을 다시 만들어야 한다.
 
 ## 수정
