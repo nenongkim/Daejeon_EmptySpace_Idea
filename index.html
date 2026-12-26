@@ -6,7 +6,7 @@
 <title>쉬다가슈 시뮬레이터</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232457C5'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' font-family='sans-serif' font-weight='700' fill='%23fff'%3E쉬%3C/text%3E%3C/svg%3E">
 <!-- 파일을 고친 뒤 브라우저가 옛 파일을 보여 주면 아래 v= 숫자를 올린다 (로컬 서버는 캐시 헤더가 없어 오래 캐시될 수 있다) -->
-<link rel="stylesheet" href="style.css?v=20261226e">
+<link rel="stylesheet" href="style.css?v=20261226f">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
 </script>
@@ -49,6 +49,15 @@
     </div>
     <div id="kit"><div class="label">오늘의 키트</div><div id="kitList"></div></div>
     <div id="hint">구역을 클릭하면 역할을 볼 수 있어요 · 드래그로 회전, 휠로 확대 · 확대하거나 층을 고르면 표지판 글씨가 보여요</div>
+    <!-- 휴대폰(html.compact) 전용 HUD: 오른쪽 패널 대신 한 줄 상황판·미니 통계만 띄우고, 자세히 버튼으로 패널을 시트로 연다 -->
+    <div id="hud">
+      <div class="hudWx" id="hudWx">☀️ 34℃ · 폭염경보</div>
+      <div class="hudBar">
+        <button class="hudStep" id="hudStep">아래 카드에서 이용자를 골라 배치해 보세요</button>
+        <div class="hudStats"><span>이용 <b id="hVisit">0</b></span><span>나눔 <b id="hDonate">0</b></span><span class="acc">순환 <b id="hLoop">0</b></span></div>
+        <button id="hudMore" title="시나리오·통계·나눔 선반 보기">📋 자세히</button>
+      </div>
+    </div>
     <div id="fpView" hidden>
       <button class="fpTag" id="fpTag">1인칭 시점</button>
       <div class="fpMenu" id="fpMenu" hidden></div>
@@ -58,6 +67,7 @@
   </div>
 
   <aside id="panel">
+    <button id="panelClose" aria-label="닫기">×</button>
     <section id="stats">
       <div class="stat"><b id="sVisit">0</b><span>쉼터 이용</span></div>
       <div class="stat"><b id="sCheck">0</b><span>검수 완료</span></div>
@@ -82,7 +92,7 @@
 <div id="popup" hidden><button id="popupClose">×</button><h3 id="popupTitle"></h3><p id="popupBody"></p></div>
 
 <!-- orient.js(화면 회전·좌표 보정)는 app.js와 guide.js가 같은 주소로 불러오므로 여기서 따로 싣지 않는다 (두 번 실행되면 좌표가 두 번 돌아간다) -->
-<script type="module" src="app.js?v=20261226e"></script>
-<script type="module" src="guide.js?v=20261226e"></script>
+<script type="module" src="app.js?v=20261226f"></script>
+<script type="module" src="guide.js?v=20261226f"></script>
 </body>
 </html>

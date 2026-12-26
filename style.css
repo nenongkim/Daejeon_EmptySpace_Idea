@@ -150,8 +150,32 @@ html.compact .controls{display:flex;gap:5px;flex:1 1 auto;min-width:0;overflow-x
 html.compact .controls::-webkit-scrollbar{display:none}
 html.compact .controls>div{flex:none;margin:0}
 html.compact .seasons button,html.compact .floors button{padding:4px 9px;font-size:11px;border-radius:14px}
-html.compact main{grid-template-columns:minmax(0,1fr) 224px}
-html.compact #panel{padding:8px;gap:8px}
+/* 패널은 평소 숨기고 📋 자세히를 누르면 오른쪽에서 시트로 나온다 (html.sheet) */
+html.compact main{grid-template-columns:minmax(0,1fr);position:relative}
+html.compact #panel{position:absolute;top:0;right:0;bottom:0;width:min(320px,72%);z-index:7;border-left:1px solid #2f3d5c;box-shadow:-10px 0 30px #0008;transform:translateX(105%);transition:transform .22s ease}
+html.compact.sheet #panel{transform:none}
+/* 시트 안에서는 시나리오를 맨 위에 전부 펼치고 시트 전체가 스크롤된다 */
+html.compact #scenario{order:-1;flex:none;overflow:visible}
+#panelClose{display:none}
+html.compact #panelClose{display:block;position:absolute;top:2px;right:4px;background:none;border:none;color:#8fa0c2;font-size:24px;line-height:1;padding:2px 8px;z-index:1}
+html.compact #board,html.compact #kit,html.compact #floors,html.compact #speed,html.compact #splitBtn{display:none}
+/* 작은 화면에서는 구역 이름표·표지판을 숨기고 층 이름과 캐릭터 이름표만 남긴다 (구역을 누르면 설명이 뜬다) */
+html.compact .sign,html.compact .zlabel:not(.ftitle){display:none}
+html.compact .ftitle{font-size:11px!important;padding:1px 6px}
+html.compact .clabel{font-size:11px;padding:2px 6px}
+/* HUD */
+#hud{display:none}
+html.compact #hud{display:block;position:absolute;inset:0;pointer-events:none;z-index:4}
+html.compact #hud .hudWx,html.compact #hud .hudBar>*{pointer-events:auto}
+html.compact .hudWx{position:absolute;top:8px;left:8px;background:rgba(14,20,34,.84);border:1px solid #2f3d5c;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700;color:#fff}
+html.compact .hudBar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;gap:6px}
+html.compact .hudStep{flex:1;min-width:0;background:rgba(14,20,34,.86);border:1px solid #2f3d5c;border-radius:10px;padding:6px 10px;font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+html.compact .hudStats{display:flex;gap:4px}
+html.compact .hudStats span{background:rgba(14,20,34,.86);border:1px solid #2f3d5c;border-radius:10px;padding:5px 8px;font-size:11px;color:#c9d4ea;white-space:nowrap}
+html.compact .hudStats b{color:#fff;font-size:13px}
+html.compact .hudStats .acc{background:#2457C5;border-color:#2457C5;color:#dbe6ff}
+html.compact #hudMore{background:#1d2740;color:#fff;border:1px solid #4c63a0;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+html.compact #panel{padding:30px 10px 10px;gap:10px}
 html.compact #stats{gap:3px}
 html.compact .stat{padding:5px 2px;border-radius:7px}
 html.compact .stat b{font-size:14px}

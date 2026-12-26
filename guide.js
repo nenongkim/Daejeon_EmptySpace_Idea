@@ -1,6 +1,6 @@
 // 첫 화면 안내: 화살표로 "여기를 눌러 보세요"를 차례로 짚어 준다.
 // 처음 접속한 브라우저에서 한 번 자동으로 뜨고, 상단 "❓ 사용법" 버튼(또는 주소 뒤 ?guide)으로 다시 볼 수 있다.
-import { rectOf, viewSize } from './orient.js?v=20261226e';
+import { rectOf, viewSize } from './orient.js?v=20261226f';
 const $ = id => document.getElementById(id);
 
 // at: 말풍선이 대상의 어느 쪽에 놓이는지 (화살표는 반대쪽, 대상 방향을 가리킨다)
@@ -12,6 +12,10 @@ const STEPS = [
   { el: () => $('deck'), at: 'top', title: '아래 역할 카드 중 하나를 눌러 보세요',
     body: '공사 노동자, 배달 라이더, 중고 구매자처럼 이용자를 고르면 캐릭터가 건물에 들어와 자기 문제를 해결해요.',
     until: (go) => on($('deck'), 'click', e => e.target.closest('.card:not(:disabled)') && go()) },
+  // 휴대폰에서만 보이는 버튼: 누르면 패널이 시트로 열리고, 아래 패널 단계들이 이어진다 (데스크톱에서는 숨겨져 건너뛴다)
+  { el: () => $('hudMore'), at: 'top', title: '자세한 이야기는 여기',
+    body: '이용자의 문제 상황과 해결 과정, 쌓인 숫자와 나눔 선반이 들어 있어요. 눌러서 열어 보세요.',
+    until: (go) => on($('hudMore'), 'click', () => go()) },
   { el: () => $('scenario'), at: 'left', title: '고른 이용자의 이야기가 여기 올라와요',
     body: '어떤 문제를 겪는지, 어느 구역에서 무엇을 해결하는지 보이고 캐릭터가 도착할 때마다 단계에 ✓ 표시가 붙어요.' },
   { el: () => $('stats'), at: 'left', title: '공간이 해낸 일이 숫자로 쌓여요',
@@ -23,7 +27,9 @@ const STEPS = [
 
 let offs = [];
 function on(el, ev, fn) { if (!el) return; el.addEventListener(ev, fn); offs.push(() => el.removeEventListener(ev, fn)); }
-const visible = el => el && el.offsetParent !== null && el.getBoundingClientRect().width > 0;
+// 휴대폰(compact)에서 시트가 닫혀 있으면 패널 안 요소는 화면 밖에 있으므로 숨긴 것으로 본다
+const H = document.documentElement;
+const visible = el => el && el.offsetParent !== null && el.getBoundingClientRect().width > 0 && !(el.closest('#panel') && H.classList.contains('compact') && !H.classList.contains('sheet'));
 
 // ---- DOM ----
 const root = document.createElement('div'); root.id = 'guide'; root.hidden = true;
@@ -47,6 +53,7 @@ const SEEN_KEY = 'shidagashu.guideSeen';
 function start() { steps = STEPS; try { localStorage.setItem(SEEN_KEY, '1'); } catch {} show(0); }
 function end() {
   clear(); idx = -1; root.hidden = true; cancelAnimationFrame(timer);
+  if (H.classList.contains('compact')) H.classList.remove('sheet'); // 안내가 끝나면 3D가 보이게 시트를 닫는다
 }
 function clear() { offs.forEach(f => f()); offs = []; }
 function show(i) {

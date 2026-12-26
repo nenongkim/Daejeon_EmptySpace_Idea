@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/CSS2DRenderer.js';
 import * as F from './furnish.js?v=20261226';
-import { rectOf } from './orient.js?v=20261226e';
+import { rectOf } from './orient.js?v=20261226f';
 
 // ---------------------------------------------------------------- data
 const COLORS = { sh: 0x2457C5, tr: 0x0E8A6B, ci: 0xD98A0B, gy: 0x6b7a94 };
@@ -171,7 +171,7 @@ function buildFloor(name) {
   mkWall(W, 0.15, 0, -D / 2); mkWall(0.15, D, -W / 2, 0); mkWall(0.15, D, W / 2, 0);
   if (name === 'B1') { mkWall(W, 0.15, 0, D / 2); for (let i = -4; i <= 4; i++) F.box(g, 0.1, wh, 0.2, F.P.steel, i * W / 9, wh / 2, D / 2); }
   // floor tag
-  const tag = document.createElement('div'); tag.className = 'zlabel'; tag.style.fontSize = '13px'; tag.style.background = name === '1F' ? '#2457C5' : '#0E8A6B';
+  const tag = document.createElement('div'); tag.className = 'zlabel ftitle'; tag.style.fontSize = '13px'; tag.style.background = name === '1F' ? '#2457C5' : '#0E8A6B';
   tag.textContent = name === '1F' ? '1F 아트리움 · 쉼터와 만남 (413㎡)' : 'B1 공실 · 안심소와 정비 (404㎡)';
   const tl = new CSS2DObject(tag); tl.position.set(-W / 2 + 1, wh + 0.6, -D / 2); g.add(tl);
   if (name === '1F') {
@@ -526,6 +526,7 @@ const $ = id => document.getElementById(id);
 function renderStats() {
   const S = state.stats;
   $('sVisit').textContent = S.visit; $('sCheck').textContent = S.check; $('sDonate').textContent = S.donate; $('sKit').textContent = S.kit; $('sLoop').textContent = S.loop;
+  $('hVisit').textContent = S.visit; $('hDonate').textContent = S.donate; $('hLoop').textContent = S.loop; // 휴대폰 HUD 미니 통계
   // 기획서 대표 지표: 나눔 물품의 쉼터 재사용 비율 = 한 번이라도 다시 쓰인 물품 수 / 선반에 올라간 물품 수 (최대 100%)
   const n = state.reused.size;
   $('reuse').textContent = S.stocked ? `재사용 비율 ${n}/${S.stocked} (${Math.round(n / S.stocked * 100)}%)` : '재사용 비율 —';
@@ -544,7 +545,9 @@ function scenarioTarget() {
 function renderScenario(a) {
   const t = scenarioTarget();
   if (a && t && a !== t) return; // 다른 캐릭터의 진행은 지금 보는 패널과 무관
-  if (!t) { $('scenarioBody').innerHTML = EMPTY_SCENARIO; return; }
+  if (!t) { $('scenarioBody').innerHTML = EMPTY_SCENARIO; $('hudStep').textContent = '아래 카드에서 이용자를 골라 배치해 보세요'; return; }
+  // 휴대폰 HUD: 보고 있는 캐릭터의 지금 단계를 한 줄로
+  $('hudStep').textContent = `${t.ch.ic} ${t.ch.name} · ${t.done ? '✓ ' + t.ch.result : `${t.i + 1}/${t.steps.length} ${t.steps[Math.max(t.i, 0)].t}`}`;
   // 여러 캐릭터가 있으면 위에 이름표를 두고 눌러서 바꿔 본다 (끝난 캐릭터의 결과도 남는다)
   const list = scenarioList();
   const chips = list.length > 1 ? `<div class="who">${list.map((x, i) => `<button data-i="${i}" class="${x === t ? 'on' : ''}${x.done ? ' fin' : ''}">${x.ch.ic} ${x.ch.name}${x.done ? ' ✓' : ''}</button>`).join('')}</div>` : '';
@@ -579,9 +582,11 @@ function updateCycle(dt) {
     $('cycle').innerHTML = `<div class="cyc-now">${now.icon} 지금은 ${now.name}</div><div class="cyc-bar"><span>${c.a.name} ${c.a.t}℃</span><i><b style="left:${(k * 100).toFixed(0)}%"></b></i><span>${c.b.name} ${c.b.t}℃</span></div>`;
   }
 }
+const SEASON_ICON = { spring: '🌸', summer: '☀️', autumn: '🍂', winter: '❄️' };
 function applySeason(key) {
   state.season = key; const s = SEASONS[key];
   $('temp').textContent = s.temp; $('alert').textContent = s.alert; $('kitList').innerHTML = s.kit.map(k => `<span>${k}</span>`).join('');
+  $('hudWx').textContent = `${SEASON_ICON[key]} ${s.temp} · ${s.short}`; // 휴대폰 HUD 한 줄 상황판
   scene.background = new THREE.Color(s.bg); $('stage').style.background = '#' + scene.background.getHexString();
   scene.fog = new THREE.FogExp2(s.fog, s.fogD);
   sun.color.set(s.light); sun.intensity = s.sunI; hemi.color.set(s.light); hemi.intensity = s.hemiI;
@@ -610,9 +615,15 @@ function resetSim() {
   state.shelf = []; state.reused.clear(); state.stats = { visit: 0, check: 0, donate: 0, loop: 0, kit: 0, stocked: 0 }; state.badges.clear(); state.workerRests = 0;
   renderStats(); renderShelf(); renderDeck();
   $('badgeList').innerHTML = '<span class="empty">없음</span>';
-  $('scenarioBody').innerHTML = EMPTY_SCENARIO;
+  renderScenario(); // 빈 안내문 (HUD 포함)
 }
 $('reset').onclick = resetSim;
+// 휴대폰: 📋 자세히(또는 상황 한 줄)를 누르면 패널이 오른쪽 시트로 열리고, × 나 바깥을 누르면 닫힌다
+const sheet = open => document.documentElement.classList.toggle('sheet', open);
+$('hudMore').onclick = () => sheet(!document.documentElement.classList.contains('sheet'));
+$('hudStep').onclick = () => sheet(true);
+$('panelClose').onclick = () => sheet(false);
+addEventListener('pointerdown', e => { if (document.documentElement.classList.contains('sheet') && !e.target.closest('#panel,#hudMore,#hudStep,#guide')) sheet(false); }, true);
 $('splitBtn').onclick = () => {
   state.split = !state.split;
   $('splitBtn').classList.toggle('on', state.split); stage.classList.toggle('split', state.split); $('fpView').hidden = !state.split;
@@ -644,7 +655,8 @@ addEventListener('pointerdown', e => { if (!e.target.closest('#fpView')) $('fpMe
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight, mw = mainWidth(w);
   renderer.setSize(w, h); labelRenderer.setSize(mw, h);
-  camera.aspect = mw / h; camera.fov = camera.aspect < 0.9 ? 64 : 42; camera.updateProjectionMatrix(); // 세로로 긴 화면(휴대폰)에서는 시야를 넓혀 건물이 다 들어오게 한다
+  // 세로로 긴 화면에서는 시야를 넓혀 건물이 다 들어오게 하고, 가로 휴대폰(compact)은 패널이 없어 넓으니 조금 당겨 건물을 크게 보여 준다
+  camera.aspect = mw / h; camera.fov = camera.aspect < 0.9 ? 64 : document.documentElement.classList.contains('compact') ? 40 : 42; camera.updateProjectionMatrix();
   fpCam.aspect = Math.max(w - mw, 1) / h; fpCam.updateProjectionMatrix();
 }
 function renderFirstPerson(x, w, h, dt) {
