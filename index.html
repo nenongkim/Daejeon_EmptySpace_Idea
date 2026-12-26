@@ -6,7 +6,7 @@
 <title>쉬다가슈 시뮬레이터</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232457C5'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' font-family='sans-serif' font-weight='700' fill='%23fff'%3E쉬%3C/text%3E%3C/svg%3E">
 <!-- 파일을 고친 뒤 브라우저가 옛 파일을 보여 주면 아래 v= 숫자를 올린다 (로컬 서버는 캐시 헤더가 없어 오래 캐시될 수 있다) -->
-<link rel="stylesheet" href="style.css?v=20261226f">
+<link rel="stylesheet" href="style.css?v=20261226g">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
 </script>
@@ -53,7 +53,7 @@
     <div id="hud">
       <div class="hudWx" id="hudWx">☀️ 34℃ · 폭염경보</div>
       <div class="hudBar">
-        <button class="hudStep" id="hudStep">아래 카드에서 이용자를 골라 배치해 보세요</button>
+        <button class="hudStep empty" id="hudStep">아래 카드에서 이용자를 골라 배치해 보세요</button>
         <div class="hudStats"><span>이용 <b id="hVisit">0</b></span><span>나눔 <b id="hDonate">0</b></span><span class="acc">순환 <b id="hLoop">0</b></span></div>
         <button id="hudMore" title="시나리오·통계·나눔 선반 보기">📋 자세히</button>
       </div>
@@ -92,7 +92,7 @@
 <div id="popup" hidden><button id="popupClose">×</button><h3 id="popupTitle"></h3><p id="popupBody"></p></div>
 
 <!-- orient.js(화면 회전·좌표 보정)는 app.js와 guide.js가 같은 주소로 불러오므로 여기서 따로 싣지 않는다 (두 번 실행되면 좌표가 두 번 돌아간다) -->
-<script type="module" src="app.js?v=20261226f"></script>
-<script type="module" src="guide.js?v=20261226f"></script>
+<script type="module" src="app.js?v=20261226g"></script>
+<script type="module" src="guide.js?v=20261226g"></script>
 </body>
 </html>

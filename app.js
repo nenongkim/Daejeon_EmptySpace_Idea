@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/CSS2DRenderer.js';
 import * as F from './furnish.js?v=20261226';
-import { rectOf } from './orient.js?v=20261226f';
+import { rectOf } from './orient.js?v=20261226g';
 
 // ---------------------------------------------------------------- data
 const COLORS = { sh: 0x2457C5, tr: 0x0E8A6B, ci: 0xD98A0B, gy: 0x6b7a94 };
@@ -545,7 +545,8 @@ function scenarioTarget() {
 function renderScenario(a) {
   const t = scenarioTarget();
   if (a && t && a !== t) return; // 다른 캐릭터의 진행은 지금 보는 패널과 무관
-  if (!t) { $('scenarioBody').innerHTML = EMPTY_SCENARIO; $('hudStep').textContent = '아래 카드에서 이용자를 골라 배치해 보세요'; return; }
+  if (!t) { $('scenarioBody').innerHTML = EMPTY_SCENARIO; $('hudStep').textContent = '아래 카드에서 이용자를 골라 배치해 보세요'; $('hudStep').classList.add('empty'); return; }
+  $('hudStep').classList.remove('empty');
   // 휴대폰 HUD: 보고 있는 캐릭터의 지금 단계를 한 줄로
   $('hudStep').textContent = `${t.ch.ic} ${t.ch.name} · ${t.done ? '✓ ' + t.ch.result : `${t.i + 1}/${t.steps.length} ${t.steps[Math.max(t.i, 0)].t}`}`;
   // 여러 캐릭터가 있으면 위에 이름표를 두고 눌러서 바꿔 본다 (끝난 캐릭터의 결과도 남는다)
