@@ -1,5 +1,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;background:#0f1522;color:#e8edf7;overflow:hidden}
+/* 휴대폰 사파리·크롬의 글자 자동 확대 끄기: 세로 화면을 가로로 돌려 쓰면 body가 뷰포트보다 넓어져, 여러 줄이 모인 블록(HUD·시트)의 글자가 멋대로 커진다 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);height:var(--sh,100vh)}
 #top,#stage,#panel,#deck{min-width:0}
 button{font:inherit;cursor:pointer}
