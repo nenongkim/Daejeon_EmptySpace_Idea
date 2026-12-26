@@ -1,6 +1,6 @@
 // 첫 화면 안내: 화살표로 "여기를 눌러 보세요"를 차례로 짚어 준다.
 // 처음 접속한 브라우저에서 한 번 자동으로 뜨고, 상단 "❓ 사용법" 버튼(또는 주소 뒤 ?guide)으로 다시 볼 수 있다.
-import { rectOf, viewSize } from './orient.js?v=20261226j';
+import { rectOf, viewSize } from './orient.js?v=20261227a';
 const $ = id => document.getElementById(id);
 
 // at: 말풍선이 대상의 어느 쪽에 놓이는지 (화살표는 반대쪽, 대상 방향을 가리킨다)

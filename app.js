@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/CSS2DRenderer.js';
 import * as F from './furnish.js?v=20261226';
-import { rectOf } from './orient.js?v=20261226j';
+import { rectOf } from './orient.js?v=20261227a';
 
 // ---------------------------------------------------------------- data
 const COLORS = { sh: 0x2457C5, tr: 0x0E8A6B, ci: 0xD98A0B, gy: 0x6b7a94 };
