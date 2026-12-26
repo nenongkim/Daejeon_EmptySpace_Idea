@@ -168,14 +168,18 @@ html.compact .clabel{font-size:11px;padding:2px 6px}
 html.compact #hud{display:block;position:absolute;inset:0;pointer-events:none;z-index:4}
 html.compact #hud .hudWx,html.compact #hud .hudBar>*{pointer-events:auto}
 html.compact .hudWx{position:absolute;top:8px;left:8px;background:rgba(14,20,34,.84);border:1px solid #2f3d5c;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700;color:#fff}
-html.compact .hudBar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;gap:6px}
-html.compact .hudStep{flex:1;min-width:0;background:rgba(14,20,34,.86);border:1px solid #2f3d5c;border-radius:10px;padding:6px 10px;font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
-html.compact .hudStep.empty{background:#3a2b12;border-color:#7a5a1f;color:#ffd98a;font-weight:700} /* 아직 아무도 배치하지 않았을 때는 나눔 선반 빈 안내처럼 노란 강조 */
+html.compact .hudBar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:flex-end;gap:6px}
+html.compact .hudStep{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;max-height:150px;overflow:auto;scrollbar-width:none}
+html.compact .hudStep::-webkit-scrollbar{display:none}
+html.compact .hudStep .row{flex:none;background:rgba(14,20,34,.86);border:1px solid #2f3d5c;border-radius:10px;padding:5px 10px;font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;cursor:pointer}
+html.compact .hudStep .row.fin{color:#b9f0dc;border-color:#0E8A6B}
+/* 아직 아무도 배치하지 않았을 때의 안내와 📋 자세히 버튼은 진한 노란색으로 강조 */
+html.compact .hudStep .row.empty,html.compact #hudMore{background:#ffd23f;border-color:#ffd23f;color:#2a1d05;font-weight:800;box-shadow:0 0 14px rgba(255,210,63,.55)}
 html.compact .hudStats{display:flex;gap:4px}
 html.compact .hudStats span{background:rgba(14,20,34,.86);border:1px solid #2f3d5c;border-radius:10px;padding:5px 8px;font-size:11px;color:#c9d4ea;white-space:nowrap}
 html.compact .hudStats b{color:#fff;font-size:13px}
 html.compact .hudStats .acc{background:#2457C5;border-color:#2457C5;color:#dbe6ff}
-html.compact #hudMore{background:#1d2740;color:#fff;border:1px solid #4c63a0;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+html.compact #hudMore{border-width:1px;border-style:solid;border-radius:10px;padding:6px 10px;font-size:12px;white-space:nowrap}
 html.compact #panel{padding:30px 10px 10px;gap:10px}
 html.compact #stats{gap:3px}
 html.compact .stat{padding:5px 2px;border-radius:7px}

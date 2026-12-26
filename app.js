@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/CSS2DRenderer.js';
 import * as F from './furnish.js?v=20261226';
-import { rectOf } from './orient.js?v=20261226g';
+import { rectOf } from './orient.js?v=20261226h';
 
 // ---------------------------------------------------------------- data
 const COLORS = { sh: 0x2457C5, tr: 0x0E8A6B, ci: 0xD98A0B, gy: 0x6b7a94 };
@@ -542,13 +542,18 @@ function scenarioTarget() {
   if (state.focus && scenarioList().includes(state.focus)) return state.focus;
   return state.actors.at(-1) || state.history[0];
 }
+// 휴대폰 HUD: 배치한 역할마다 지금 단계를 한 줄씩 쌓아 보여 준다 (끝난 역할은 ✓ 결과). 줄을 누르면 그 역할의 시나리오 시트가 열린다
+function renderHud() {
+  const list = scenarioList(), el = $('hudStep');
+  if (!list.length) { el.innerHTML = '<div class="row empty">아래 카드에서 이용자를 골라 배치해 보세요</div>'; return; }
+  el.innerHTML = list.map((x, i) => `<div class="row${x.done ? ' fin' : ''}" data-i="${i}">${x.ch.ic} ${x.ch.name} · ${x.done ? '✓ ' + x.ch.result : `${x.i + 1}/${x.steps.length} ${x.steps[Math.max(x.i, 0)].t}`}</div>`).join('');
+  el.querySelectorAll('.row').forEach(r => r.onclick = e => { e.stopPropagation(); state.focus = list[+r.dataset.i]; renderScenario(); sheet(true); });
+}
 function renderScenario(a) {
+  renderHud();
   const t = scenarioTarget();
   if (a && t && a !== t) return; // 다른 캐릭터의 진행은 지금 보는 패널과 무관
-  if (!t) { $('scenarioBody').innerHTML = EMPTY_SCENARIO; $('hudStep').textContent = '아래 카드에서 이용자를 골라 배치해 보세요'; $('hudStep').classList.add('empty'); return; }
-  $('hudStep').classList.remove('empty');
-  // 휴대폰 HUD: 보고 있는 캐릭터의 지금 단계를 한 줄로
-  $('hudStep').textContent = `${t.ch.ic} ${t.ch.name} · ${t.done ? '✓ ' + t.ch.result : `${t.i + 1}/${t.steps.length} ${t.steps[Math.max(t.i, 0)].t}`}`;
+  if (!t) { $('scenarioBody').innerHTML = EMPTY_SCENARIO; return; }
   // 여러 캐릭터가 있으면 위에 이름표를 두고 눌러서 바꿔 본다 (끝난 캐릭터의 결과도 남는다)
   const list = scenarioList();
   const chips = list.length > 1 ? `<div class="who">${list.map((x, i) => `<button data-i="${i}" class="${x === t ? 'on' : ''}${x.done ? ' fin' : ''}">${x.ch.ic} ${x.ch.name}${x.done ? ' ✓' : ''}</button>`).join('')}</div>` : '';
@@ -622,7 +627,6 @@ $('reset').onclick = resetSim;
 // 휴대폰: 📋 자세히(또는 상황 한 줄)를 누르면 패널이 오른쪽 시트로 열리고, × 나 바깥을 누르면 닫힌다
 const sheet = open => document.documentElement.classList.toggle('sheet', open);
 $('hudMore').onclick = () => sheet(!document.documentElement.classList.contains('sheet'));
-$('hudStep').onclick = () => sheet(true);
 $('panelClose').onclick = () => sheet(false);
 addEventListener('pointerdown', e => { if (document.documentElement.classList.contains('sheet') && !e.target.closest('#panel,#hudMore,#hudStep,#guide')) sheet(false); }, true);
 $('splitBtn').onclick = () => {
