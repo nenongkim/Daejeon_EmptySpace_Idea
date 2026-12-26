@@ -4,11 +4,12 @@
 // - html.narrow:  터치가 아닌 좁은 창(데스크톱 창을 줄인 경우) 전용 세로 쌓기 레이아웃
 // app.js와 guide.js는 getBoundingClientRect 대신 rectOf(), innerWidth/innerHeight 대신 viewSize()를 쓴다.
 const html = document.documentElement;
-const coarse = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
+const isTouch = () => matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0; // 매번 다시 본다 (개발자 도구 기기 모드 전환 대응)
 const view = { rotated: false, w: innerWidth, h: innerHeight, sw: innerWidth, sh: innerHeight };
 
 function apply() {
   const sw = innerWidth, sh = innerHeight;
+  const coarse = isTouch();
   const rotated = coarse && sh > sw && sw < 900;          // 터치 기기 세로 화면 → 돌린다
   const w = rotated ? sh : sw, h = rotated ? sw : sh;    // 돌린 뒤 실제로 쓰는 가로·세로
   Object.assign(view, { rotated, w, h, sw, sh });
@@ -43,7 +44,7 @@ for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 
 }
 
 // 터치 기기에서는 첫 터치 때 전체 화면 + 가로 고정을 시도한다 (안드로이드 크롬에서 동작, 안 되는 기기는 조용히 넘어가고 CSS 회전으로 대신한다)
-if (coarse) {
+if (isTouch()) {
   const tryLock = async () => {
     removeEventListener('pointerdown', tryLock);
     try {
