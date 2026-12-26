@@ -1,5 +1,6 @@
 // 첫 화면 안내: 화살표로 "여기를 눌러 보세요"를 차례로 짚어 준다.
-// 링크로 접속할 때마다 자동으로 뜨고, 상단 "❓ 사용법" 버튼으로 다시 볼 수 있다.
+// 처음 접속한 브라우저에서 한 번 자동으로 뜨고, 상단 "❓ 사용법" 버튼(또는 주소 뒤 ?guide)으로 다시 볼 수 있다.
+import { rectOf, viewSize } from './orient.js?v=20261226';
 const $ = id => document.getElementById(id);
 
 // at: 말풍선이 대상의 어느 쪽에 놓이는지 (화살표는 반대쪽, 대상 방향을 가리킨다)
@@ -20,10 +21,6 @@ const STEPS = [
     next: '시작하기' },
 ];
 
-function card(key) {
-  const c = document.querySelector(`#deck .card[data-key="${key}"]`);
-  return c && !c.disabled ? c : document.querySelector('#deck .card:not(:disabled)');
-}
 let offs = [];
 function on(el, ev, fn) { if (!el) return; el.addEventListener(ev, fn); offs.push(() => el.removeEventListener(ev, fn)); }
 const visible = el => el && el.offsetParent !== null && el.getBoundingClientRect().width > 0;
@@ -46,7 +43,8 @@ const holder = $('splitBtn')?.parentElement; if (holder) holder.appendChild(help
 helpBtn.onclick = () => start();
 
 let idx = -1, steps = [], timer = 0;
-function start() { steps = STEPS; show(0); }
+const SEEN_KEY = 'shidagashu.guideSeen';
+function start() { steps = STEPS; try { localStorage.setItem(SEEN_KEY, '1'); } catch {} show(0); }
 function end() {
   clear(); idx = -1; root.hidden = true; cancelAnimationFrame(timer);
 }
@@ -58,6 +56,7 @@ function show(i) {
   if (i >= steps.length) return end();
   idx = i; const s = steps[i];
   root.hidden = false;
+  s.el().scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); // 좁은 화면에서 패널 안에 숨어 있으면 끌어올린다
   const real = steps.filter(x => visible(x.el()));
   bubble.querySelector('.g-step').textContent = `${real.indexOf(s) + 1} / ${real.length}`;
   bubble.querySelector('h4').textContent = s.title;
@@ -78,10 +77,13 @@ addEventListener('keydown', e => { if (idx >= 0 && e.key === 'Escape') end(); })
 function loop() { cancelAnimationFrame(timer); const f = () => { if (idx < 0) return; place(); timer = requestAnimationFrame(f); }; timer = requestAnimationFrame(f); }
 function place() {
   const s = steps[idx]; const el = s && s.el(); if (!visible(el)) return;
-  const r = el.getBoundingClientRect(), pad = 6, W = innerWidth, H = innerHeight;
+  const r = rectOf(el), pad = 6, { w: W, h: H } = viewSize(); // 휴대폰에서 돌린 화면이면 앱 좌표·크기
   const bw = bubble.offsetWidth, bh = bubble.offsetHeight, gap = 78;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  if (s.at === 'center') {
+  // 왼쪽에 말풍선을 둘 자리가 없으면(패널이 화면 아래에 쌓인 좁은 화면) 위쪽에 둔다
+  let at = s.at; if (at === 'left' && r.left < bw + gap + 40) at = 'top';
+  root.className = 'at-' + at;
+  if (at === 'center') {
     // 3D 화면: 테두리 대신 건물 가운데에 "탭" 표시를 두고 화살표가 그곳을 가리킨다
     ring.style.cssText = 'display:none';
     const cx = r.left + r.width * 0.46, cy = r.top + r.height * 0.56;
@@ -96,14 +98,15 @@ function place() {
   const L = Math.max(3, r.left - pad), T = Math.max(3, r.top - pad), R = Math.min(W - 3, r.right + pad), B = Math.min(H - 3, r.bottom + pad);
   ring.style.cssText = `display:block;left:${L}px;top:${T}px;width:${R - L}px;height:${B - T}px`;
   let ax, ay, rot, bx, by;
-  if (s.at === 'bottom') { ax = r.left + r.width / 2 - 24; ay = r.bottom + pad + 8; rot = 180; bx = r.left + r.width / 2 - bw / 2; by = r.bottom + pad + gap; }
-  else if (s.at === 'top') { ax = r.left + r.width / 2 - 24; ay = r.top - pad - 8 - 64; rot = 0; bx = r.left + r.width / 2 - bw / 2; by = r.top - pad - gap - bh; }
+  if (at === 'bottom') { ax = r.left + r.width / 2 - 24; ay = r.bottom + pad + 8; rot = 180; bx = r.left + r.width / 2 - bw / 2; by = r.bottom + pad + gap; }
+  else if (at === 'top') { ax = r.left + r.width / 2 - 24; ay = r.top - pad - 8 - 64; rot = 0; bx = r.left + r.width / 2 - bw / 2; by = r.top - pad - gap - bh; }
   else { ax = r.left - pad - 8 - 48 - 8; ay = r.top + Math.min(r.height / 2, 120) - 32; rot = -90; bx = r.left - pad - gap - 24 - bw; by = r.top + Math.min(r.height / 2, 120) - bh / 2; }
   arrow.style.cssText = `left:${ax}px;top:${ay}px;--rot:${rot}deg`;
   bubble.style.left = clamp(bx, 12, W - bw - 12) + 'px';
   bubble.style.top = clamp(by, 12, H - bh - 12) + 'px';
 }
 
-// 접속할 때마다 화면이 그려진 뒤 자동으로 시작한다
-setTimeout(start, 900);
+// 처음 접속한 브라우저에서만 화면이 그려진 뒤 자동으로 시작한다 (다시 보려면 ❓ 사용법 버튼, 또는 주소 뒤에 ?guide)
+let seen = false; try { seen = !!localStorage.getItem(SEEN_KEY); } catch {}
+if (!seen || new URLSearchParams(location.search).has('guide')) setTimeout(start, 900);
 window.shidagashuGuide = { start, end };

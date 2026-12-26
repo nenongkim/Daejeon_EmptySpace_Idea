@@ -1,18 +1,20 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;background:#0f1522;color:#e8edf7;overflow:hidden}
-body{display:grid;grid-template-rows:auto 1fr auto;height:100vh}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);height:var(--sh,100vh)}
+#top,#stage,#panel,#deck{min-width:0}
 button{font:inherit;cursor:pointer}
 
-#top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;padding:12px 20px;background:#141c2e;border-bottom:1px solid #263249}
+#top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:10px 18px;background:#141c2e;border-bottom:1px solid #263249}
+.controls{display:contents}
 .eyebrow{font-size:11px;color:#8fa0c2;letter-spacing:.02em;margin-bottom:5px}
 #top h1{font-size:19px;font-weight:800;white-space:nowrap}
 .seasons,.floors{display:flex;gap:6px;margin-left:auto}
 .floors{margin-left:0}
-.seasons button,.floors button{background:#1d2740;color:#c9d4ea;border:1px solid #2f3d5c;border-radius:20px;padding:7px 14px;font-weight:600;font-size:13px}
+.seasons button,.floors button{background:#1d2740;color:#c9d4ea;border:1px solid #2f3d5c;border-radius:20px;padding:6px 12px;font-weight:600;font-size:12.5px;white-space:nowrap}
 .seasons button.on{background:#2457C5;border-color:#2457C5;color:#fff}
 .floors button.on{background:#374a75;border-color:#4c63a0;color:#fff}
 
-main{display:grid;grid-template-columns:1fr 340px;min-height:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0;min-width:0}
 #stage{position:relative;min-height:0;overflow:hidden;background:#cfe6fb}
 #stage canvas{display:block}
 #board,#kit{position:absolute;top:14px;background:rgba(14,20,34,.86);border:1px solid #2f3d5c;border-radius:12px;padding:10px 14px;backdrop-filter:blur(6px)}
@@ -35,6 +37,9 @@ main{display:grid;grid-template-columns:1fr 340px;min-height:0}
 #fpView .fpMenu button.on{background:#2457C5;color:#fff}
 #fpView .fpMenu .empty{padding:6px 8px}
 #fpView .fpEmpty{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:13px;line-height:1.5;color:#fff;text-shadow:0 1px 4px #000a;padding:0 16px}
+/* 층 이동(엘리베이터) 중에는 벽만 보이므로 안내로 덮는다 */
+#fpView .fpMove{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(14,20,34,.72);color:#fff;font-size:14px;font-weight:700;text-align:center;padding:0 16px;backdrop-filter:blur(3px)}
+#fpView .fpMove[hidden]{display:none}
 #board,#kit,#hint{z-index:3}
 
 /* 계절 화면 효과 (3D 위에 얹는 색 필터, 클릭은 통과) */
@@ -69,7 +74,13 @@ main{display:grid;grid-template-columns:1fr 340px;min-height:0}
 #shelfItems{display:flex;flex-wrap:wrap;gap:5px;min-height:28px}
 #shelfItems span{background:#3a2b12;border:1px solid #7a5a1f;color:#ffd98a;border-radius:6px;padding:3px 8px;font-size:12px}
 .empty{font-size:12px;color:#6f7f9f}
-#scenario{flex:1}
+#scenario{flex:1;min-height:0;overflow:auto}
+#badges{flex:none}
+/* 여러 캐릭터가 있을 때 패널 위에 뜨는 이름표: 눌러서 보고 싶은 시나리오를 고른다 */
+#scenarioBody .who{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+#scenarioBody .who button{background:#1d2740;color:#c9d4ea;border:1px solid #2f3d5c;border-radius:14px;padding:3px 9px;font-size:11.5px;font-weight:600}
+#scenarioBody .who button.fin{color:#8fa0c2}
+#scenarioBody .who button.on{background:#2457C5;border-color:#2457C5;color:#fff}
 #scenarioBody h4{font-size:15px;margin-bottom:4px}
 #scenarioBody .problem{font-size:13px;color:#ffb3a7;margin-bottom:10px;line-height:1.4}
 #scenarioBody ol{list-style:none;display:flex;flex-direction:column;gap:6px}
@@ -85,7 +96,7 @@ main{display:grid;grid-template-columns:1fr 340px;min-height:0}
 #badgeList span{background:#1d2740;border:1px solid #4c63a0;border-radius:20px;padding:4px 10px;font-size:12px}
 
 #deck{display:flex;gap:10px;padding:12px 20px;background:#141c2e;border-top:1px solid #263249;overflow-x:auto}
-.card{flex:none;width:168px;background:#1d2740;border:1px solid #2f3d5c;border-radius:12px;padding:10px 12px;text-align:left;color:#e8edf7;transition:transform .12s}
+.card{flex:1 1 150px;min-width:140px;max-width:190px;background:#1d2740;border:1px solid #2f3d5c;border-radius:12px;padding:10px 12px;text-align:left;color:#e8edf7;transition:transform .12s}
 .card:hover{transform:translateY(-3px);border-color:#4c63a0}
 .card .ic{font-size:26px}
 .card b{display:block;font-size:14px;margin-top:4px}
@@ -100,12 +111,79 @@ main{display:grid;grid-template-columns:1fr 340px;min-height:0}
 #popupClose{position:absolute;right:10px;top:8px;background:none;border:none;color:#8fa0c2;font-size:20px}
 
 .zlabel{font-size:11px;font-weight:700;color:#fff;background:rgba(10,15,28,.72);padding:2px 7px;border-radius:6px;white-space:nowrap;pointer-events:none}
-.zlabel.dim{opacity:.35}
+/* 전체 보기에서 멀리 볼 때는 표지판 글씨를 숨긴다 (app.js가 .far를 토글) */
+.far .sign{display:none}
 .clabel{font-size:12px;font-weight:700;color:#fff;background:#0f1522cc;padding:3px 8px;border-radius:8px;white-space:nowrap;pointer-events:none;border:1px solid #4c63a0}
 .clabel .pb{color:#ffb3a7}
 .clabel .ok{color:#8ff0cc}
 
-@media (max-width:900px){main{grid-template-columns:1fr}#panel{display:none}}
+/* 좁은 세로 창(터치가 아닌 데스크톱 창을 줄인 경우, orient.js가 html.narrow를 켠다): 패널을 3D 아래에 쌓고 상단 버튼은 한 줄 가로 스크롤 */
+html.narrow main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+html.narrow #panel{border-left:none;border-top:1px solid #263249;max-height:38vh;padding:10px;gap:10px}
+html.narrow #scenario{flex:none;overflow:visible}
+html.narrow .stat b{font-size:16px}
+html.narrow .stat span{font-size:10px}
+html.narrow #top{padding:8px 12px;gap:6px}
+html.narrow .eyebrow{display:none}
+html.narrow #top h1{font-size:16px}
+html.narrow .controls{display:flex;gap:6px;flex:1 1 100%;min-width:0;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+html.narrow .controls>div{flex:none;margin:0}
+html.narrow .seasons button,html.narrow .floors button{padding:5px 10px;font-size:12px}
+html.narrow #hint{display:none}
+html.narrow #board{min-width:0;padding:8px 10px;max-width:60%}
+html.narrow .temp{font-size:22px}
+html.narrow .alert{font-size:11px}
+html.narrow #kit{top:auto;bottom:12px;left:14px;right:14px;max-width:none;padding:6px 10px}
+html.narrow #kit .label{margin-bottom:4px}
+html.narrow #kitList span{font-size:11px;padding:2px 6px}
+html.narrow #deck{padding:8px 10px;gap:8px}
+html.narrow .card{flex:none;width:150px;padding:8px 10px}
+html.narrow .card .ic{font-size:22px}
+html.narrow #stage.split #kit{right:14px}
+html.narrow #fpView{display:none}
+
+/* 가로 휴대폰(세로 휴대폰은 orient.js가 돌려서 여기로 온다): 게임 화면처럼 한 화면에 다 들어가게 압축 */
+html.compact #top{padding:4px 10px;gap:6px;flex-wrap:nowrap}
+html.compact .eyebrow{display:none}
+html.compact #top h1{font-size:14px}
+html.compact .controls{display:flex;gap:5px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+html.compact .controls::-webkit-scrollbar{display:none}
+html.compact .controls>div{flex:none;margin:0}
+html.compact .seasons button,html.compact .floors button{padding:4px 9px;font-size:11px;border-radius:14px}
+html.compact main{grid-template-columns:minmax(0,1fr) 224px}
+html.compact #panel{padding:8px;gap:8px}
+html.compact #stats{gap:3px}
+html.compact .stat{padding:5px 2px;border-radius:7px}
+html.compact .stat b{font-size:14px}
+html.compact .stat span{font-size:9px}
+html.compact .label{font-size:10px;margin-bottom:4px}
+html.compact #shelfItems span,html.compact .empty{font-size:11px}
+html.compact #scenarioBody h4{font-size:13px}
+html.compact #scenarioBody .problem,html.compact #scenarioBody li,html.compact #scenarioBody .result{font-size:11.5px}
+html.compact #scenarioBody ol{gap:4px}
+html.compact #badgeList span{font-size:11px;padding:3px 8px}
+html.compact #hint{display:none}
+html.compact #board{padding:6px 9px;min-width:0;top:8px;left:8px}
+html.compact .temp{font-size:18px}
+html.compact .alert{font-size:10px;margin-top:3px}
+html.compact #cycle{margin-top:4px}
+html.compact #kit{top:auto;bottom:8px;left:8px;right:auto;max-width:60%;padding:5px 9px}
+html.compact #kitList span{font-size:10px;padding:1px 6px}
+html.compact #stage.split #kit{right:auto}
+html.compact #fpView .fpTag{font-size:11px;padding:3px 8px}
+html.compact #deck{padding:6px 10px;gap:6px}
+html.compact .card{flex:none;width:auto;min-width:0;max-width:none;padding:6px 10px;display:flex;align-items:center;gap:6px;border-radius:9px}
+html.compact .card .ic{font-size:18px}
+html.compact .card b{font-size:12px;margin:0;white-space:nowrap}
+html.compact .card small,html.compact .card .tag{display:none}
+html.compact .card:hover{transform:none}
+html.compact #popup{width:min(360px,calc(100% - 24px))}
+html.compact #guide .g-bubble{width:min(260px,calc(100% - 24px));padding:10px 12px 8px}
+html.compact #guide h4{font-size:14px}
+html.compact #guide p{font-size:12px}
+
+/* 세로 휴대폰: body 전체를 90도 돌려 가로로 보여 준다 (orient.js가 html.rotated와 --sw/--sh를 켠다) */
+html.rotated body{position:fixed;top:0;left:0;width:var(--sh);height:var(--sw);transform-origin:0 0;transform:translateX(var(--sw)) rotate(90deg)}
 .sign{font-size:10px;font-weight:700;color:#fff;background:rgba(10,15,28,.55);padding:1px 6px;border-radius:4px;white-space:nowrap;pointer-events:none}
 .sign.aidsign{background:#19a974;font-size:11px;box-shadow:0 0 12px #3dffb0}
 .clabel .where{color:#ffd98a;font-weight:600;font-size:11px}

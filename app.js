@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/CSS2DRenderer.js';
-import * as F from './furnish.js';
+import * as F from './furnish.js?v=20261226';
+import { rectOf } from './orient.js?v=20261226';
 
 // ---------------------------------------------------------------- data
 const COLORS = { sh: 0x2457C5, tr: 0x0E8A6B, ci: 0xD98A0B, gy: 0x6b7a94 };
@@ -50,7 +51,9 @@ const WEATHER = {
   summer: [ { n: 380,  color: 0xffcf5a, size: 0.6,  opacity: 0.16, vy: 0.9,   sway: 0.4, drift: 0, add: true, y0: 4, y1: 18 },  // 강한 햇빛에 반짝이는 열기
             { n: 60,   color: 0xffd36b, size: 0.35, opacity: 0.5,  vy: 0.5,   sway: 0.3, drift: 0, add: true, y0: 6, y1: 20 } ], // 반짝이는 열기
   autumn: [ { n: 110,  color: 0xd9822b, size: 0.42, opacity: 0.85, vy: -0.9,  sway: 1.4, drift: 0.6 },
-            { n: 70,   color: 0xb5451b, size: 0.38, opacity: 0.85, vy: -1.0,  sway: 1.2, drift: 0.6 } ],
+            { n: 70,   color: 0xb5451b, size: 0.38, opacity: 0.85, vy: -1.0,  sway: 1.2, drift: 0.6 },
+            { n: 900,  color: 0xa9bfd8, size: 0.16, opacity: 0.55, vy: -9,    sway: 0.05, drift: 0.9 },          // 오후 강한 비
+            { n: 300,  color: 0xc4d6ea, size: 0.22, opacity: 0.35, vy: -7,    sway: 0.05, drift: 0.8 } ],
   winter: [ { n: 2200, color: 0xffffff, size: 0.32, opacity: 0.95, vy: -1.5,  sway: 0.5, drift: -0.4 },          // 눈
             { n: 500,  color: 0xffffff, size: 0.55, opacity: 0.9,  vy: -2.2,  sway: 0.7, drift: -0.6 } ],        // 큰 눈송이
 };
@@ -120,7 +123,9 @@ const CHARS = {
 };
 
 // ---------------------------------------------------------------- state
-const state = { speed: 1, season: 'summer', floorView: 'all', shelf: [], stats: { visit: 0, check: 0, donate: 0, loop: 0, kit: 0, stocked: 0 }, badges: new Set(), workerRests: 0, actors: [] };
+// shelf: 선반 위 물품 {name, id}. reused: 한 번이라도 다시 쓰인 물품 id (재사용 비율의 분자, 같은 물품을 여러 번 빌려도 1로 센다)
+// history: 끝난 시나리오 (패널에서 다시 볼 수 있게 최근 4개 보관), focus: 패널에 보여 줄 시나리오
+const state = { speed: 1, season: 'summer', floorView: 'all', shelf: [], itemSeq: 0, reused: new Set(), stats: { visit: 0, check: 0, donate: 0, loop: 0, kit: 0, stocked: 0 }, badges: new Set(), workerRests: 0, actors: [], history: [], focus: null };
 
 // ---------------------------------------------------------------- three setup
 const stage = document.getElementById('stage');
@@ -349,7 +354,7 @@ let downAt = null;
 renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
 renderer.domElement.addEventListener('pointerup', e => {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
-  const r = renderer.domElement.getBoundingClientRect();
+  const r = rectOf(renderer.domElement); // 휴대폰에서 화면을 돌렸을 때도 앱 좌표 기준
   const mw = mainWidth(r.width); if (e.clientX - r.left > mw) return; // 1인칭 영역 클릭은 무시
   ptr.set(((e.clientX - r.left) / mw) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ptr, camera);
@@ -458,7 +463,7 @@ function runScenario(key) {
   actor.position.copy(zonePos('entry')); actor.position.z += 2.5;
   scene.add(actor);
   const a = { key, ch, season: s, steps, i: -1, actor, t: 0, from: actor.position.clone(), to: actor.position.clone(), hold: 0, done: false, log: [] };
-  state.actors.push(a);
+  state.actors.push(a); state.focus = a; // 새로 배치한 캐릭터를 패널에 보여 준다
   renderScenario(a);
   nextStep(a);
   return a;
@@ -489,10 +494,12 @@ function applyFx(a, st) {
   if (st.fx === 'check') S.check++;
   if (st.fx === 'donate') S.donate++;
   if (st.fx === 'kit') S.kit++;
-  if (st.fx === 'stock') { state.shelf.push(...st.items); S.stocked += st.items.length; renderShelf(); badge('첫 나눔 → 선반 진열'); }
+  if (st.fx === 'stock') { state.shelf.push(...st.items.map(name => ({ name, id: ++state.itemSeq }))); S.stocked += st.items.length; renderShelf(); badge('첫 나눔 → 선반 진열'); }
   if (st.fx === 'useShelf') {
-    const idx = state.shelf.findIndex(x => st.need.includes(x));
-    if (idx >= 0) { const item = state.shelf.splice(idx, 1)[0]; S.loop++; if (st.back) a.borrowed = item; st.t += ` — 「${item}」 ${st.back ? '대여' : '사용'} (순환 +1)`; renderShelf(); badge('순환 1회 달성'); if (S.loop >= 3) badge('순환 3회 — 운영비 절감 효과'); }
+    // 필요한 물품 순서대로 찾는다 (선반에 놓인 순서가 아니라 시나리오가 말하는 물품을 먼저 가져간다)
+    let idx = -1;
+    for (const name of st.need) { idx = state.shelf.findIndex(x => x.name === name); if (idx >= 0) break; }
+    if (idx >= 0) { const item = state.shelf.splice(idx, 1)[0]; S.loop++; state.reused.add(item.id); if (st.back) a.borrowed = item; st.t += ` — 「${item.name}」 ${st.back ? '대여' : '사용'} (순환 +1)`; renderShelf(); badge('순환 1회 달성'); if (S.loop >= 3) badge('순환 3회 — 운영비 절감 효과'); }
     else st.t += ' — 선반이 비어 있어 비치 물품으로 대체 (나눔 시민을 먼저 배치하면 순환)';
   }
   renderStats();
@@ -508,9 +515,10 @@ function removeActor(a) {
 }
 function finish(a) {
   a.done = true; a.actor.userData.label.innerHTML = `${a.ch.ic} ${a.ch.name} <span class="ok">✓</span>`; updateGhost(a);
-  if (a.borrowed) { state.shelf.push(a.borrowed); renderShelf(); a.note = ` 빌린 「${a.borrowed}」 반납 — 선반으로 돌아가 다음 이용자가 쓴다.`; }
+  if (a.borrowed) { state.shelf.push(a.borrowed); renderShelf(); a.note = ` 빌린 「${a.borrowed.name}」 반납 — 선반으로 돌아가 다음 이용자가 쓴다.`; }
+  state.history.unshift(a); state.history.splice(4); // 끝난 뒤에도 패널에서 결과를 다시 볼 수 있다
   renderScenario(a);
-  setTimeout(() => { if (a.cancelled) return; removeActor(a); state.actors = state.actors.filter(x => x !== a); document.querySelector(`.card[data-key="${a.key}"]`)?.classList.remove('busy'); }, 2500);
+  setTimeout(() => { if (a.cancelled) return; removeActor(a); state.actors = state.actors.filter(x => x !== a); document.querySelector(`.card[data-key="${a.key}"]`)?.classList.remove('busy'); renderScenario(); }, 2500);
 }
 
 // ---------------------------------------------------------------- UI
@@ -518,17 +526,31 @@ const $ = id => document.getElementById(id);
 function renderStats() {
   const S = state.stats;
   $('sVisit').textContent = S.visit; $('sCheck').textContent = S.check; $('sDonate').textContent = S.donate; $('sKit').textContent = S.kit; $('sLoop').textContent = S.loop;
-  // 기획서 대표 지표: 나눔 물품의 쉼터 재사용 비율 = 재사용 횟수 / 선반에 올라간 물품 수
-  $('reuse').textContent = S.stocked ? `재사용 비율 ${S.loop}/${S.stocked} (${Math.round(S.loop / S.stocked * 100)}%)` : '재사용 비율 —';
+  // 기획서 대표 지표: 나눔 물품의 쉼터 재사용 비율 = 한 번이라도 다시 쓰인 물품 수 / 선반에 올라간 물품 수 (최대 100%)
+  const n = state.reused.size;
+  $('reuse').textContent = S.stocked ? `재사용 비율 ${n}/${S.stocked} (${Math.round(n / S.stocked * 100)}%)` : '재사용 비율 —';
+  $('reuse').title = '한 번이라도 쉼터 비품으로 다시 쓰인 물품 수 ÷ 선반에 진열된 물품 수. 같은 물품을 여러 번 빌려도 1개로 센다 (횟수는 순환 횟수에 쌓인다).';
 }
-function renderShelf() { const el = $('shelfItems'); el.innerHTML = state.shelf.length ? state.shelf.map(x => `<span>${x}</span>`).join('') : '<span class="empty">아직 비어 있어요. 나눔 시민을 배치해 보세요.</span>'; }
+function renderShelf() { const el = $('shelfItems'); el.innerHTML = state.shelf.length ? state.shelf.map(x => `<span>${x.name}</span>`).join('') : '<span class="empty">아직 비어 있어요. 나눔 시민을 배치해 보세요.</span>'; }
 function badge(t) { if (state.badges.has(t)) return; state.badges.add(t); $('badgeList').innerHTML = [...state.badges].map(b => `<span>🏅 ${b}</span>`).join(''); }
-function scenarioTarget() { return state.split && fp.who ? fp.who : state.actors.at(-1); }
+const EMPTY_SCENARIO = '<p class="empty">아래 카드에서 이용자를 골라 배치하면 문제 상황과 해결 과정이 재생돼요.</p>';
+// 패널에 보여 줄 시나리오: 1인칭 분할 중이면 지금 보고 있는 캐릭터, 아니면 사용자가 고른(또는 가장 최근) 캐릭터
+function scenarioList() { return [...state.actors, ...state.history.filter(h => !state.actors.includes(h))]; }
+function scenarioTarget() {
+  if (state.split && fp.who) return fp.who;
+  if (state.focus && scenarioList().includes(state.focus)) return state.focus;
+  return state.actors.at(-1) || state.history[0];
+}
 function renderScenario(a) {
-  // 패널은 1인칭 분할 중이면 지금 1인칭으로 보고 있는 캐릭터, 아니면 가장 최근에 배치한 캐릭터를 보여 준다.
-  if (!a || a !== scenarioTarget()) return;
-  const li = a.steps.map((st, i) => `<li class="${i < a.i || a.done ? 'done' : i === a.i ? 'now' : ''}"><i></i><span>${st.t}</span></li>`).join('');
-  $('scenarioBody').innerHTML = `<h4>${a.ch.ic} ${a.ch.name}</h4><div class="problem">⚠ ${a.ch.problem(a.season)}</div><ol>${li}</ol>${a.done ? `<div class="result">✓ ${a.ch.result}${a.note || ''}</div>` : ''}`;
+  const t = scenarioTarget();
+  if (a && t && a !== t) return; // 다른 캐릭터의 진행은 지금 보는 패널과 무관
+  if (!t) { $('scenarioBody').innerHTML = EMPTY_SCENARIO; return; }
+  // 여러 캐릭터가 있으면 위에 이름표를 두고 눌러서 바꿔 본다 (끝난 캐릭터의 결과도 남는다)
+  const list = scenarioList();
+  const chips = list.length > 1 ? `<div class="who">${list.map((x, i) => `<button data-i="${i}" class="${x === t ? 'on' : ''}${x.done ? ' fin' : ''}">${x.ch.ic} ${x.ch.name}${x.done ? ' ✓' : ''}</button>`).join('')}</div>` : '';
+  const li = t.steps.map((st, i) => `<li class="${i < t.i || t.done ? 'done' : i === t.i ? 'now' : ''}"><i></i><span>${st.t}</span></li>`).join('');
+  $('scenarioBody').innerHTML = `${chips}<h4>${t.ch.ic} ${t.ch.name}</h4><div class="problem">⚠ ${t.ch.problem(t.season)}</div><ol>${li}</ol>${t.done ? `<div class="result">✓ ${t.ch.result}${t.note || ''}</div>` : ''}`;
+  $('scenarioBody').querySelectorAll('.who button').forEach(b => b.onclick = () => { state.focus = list[+b.dataset.i]; renderScenario(); });
 }
 function renderDeck() {
   const allowed = SEASONS[state.season].chars;
@@ -584,18 +606,18 @@ document.querySelectorAll('#speed button').forEach(b => b.onclick = () => { stat
 // reset: clear stats, shelf, badges and send every actor away so a demo can start over
 function resetSim() {
   for (const a of state.actors) { a.cancelled = true; removeActor(a); }
-  state.actors = []; fp.pick = null;
-  state.shelf = []; state.stats = { visit: 0, check: 0, donate: 0, loop: 0, kit: 0, stocked: 0 }; state.badges.clear(); state.workerRests = 0;
+  state.actors = []; state.history = []; state.focus = null; fp.pick = null;
+  state.shelf = []; state.reused.clear(); state.stats = { visit: 0, check: 0, donate: 0, loop: 0, kit: 0, stocked: 0 }; state.badges.clear(); state.workerRests = 0;
   renderStats(); renderShelf(); renderDeck();
   $('badgeList').innerHTML = '<span class="empty">없음</span>';
-  $('scenarioBody').innerHTML = '<p class="empty">아래 카드에서 이용자를 골라 배치하면 문제 상황과 해결 과정이 재생돼요.</p>';
+  $('scenarioBody').innerHTML = EMPTY_SCENARIO;
 }
 $('reset').onclick = resetSim;
 $('splitBtn').onclick = () => {
   state.split = !state.split;
   $('splitBtn').classList.toggle('on', state.split); stage.classList.toggle('split', state.split); $('fpView').hidden = !state.split;
   fp.who = undefined; $('fpMenu').hidden = true; resize();
-  if (!state.split) renderScenario(state.actors.at(-1)); // 분할을 끄면 다시 최근 캐릭터
+  if (!state.split) renderScenario(); // 분할을 끄면 다시 고른(또는 최근) 캐릭터
 };
 window.sim = state;
 
@@ -622,7 +644,7 @@ addEventListener('pointerdown', e => { if (!e.target.closest('#fpView')) $('fpMe
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight, mw = mainWidth(w);
   renderer.setSize(w, h); labelRenderer.setSize(mw, h);
-  camera.aspect = mw / h; camera.updateProjectionMatrix();
+  camera.aspect = mw / h; camera.fov = camera.aspect < 0.9 ? 64 : 42; camera.updateProjectionMatrix(); // 세로로 긴 화면(휴대폰)에서는 시야를 넓혀 건물이 다 들어오게 한다
   fpCam.aspect = Math.max(w - mw, 1) / h; fpCam.updateProjectionMatrix();
 }
 function renderFirstPerson(x, w, h, dt) {
@@ -643,8 +665,12 @@ function renderFirstPerson(x, w, h, dt) {
     const p = a.actor.position;
     fpCam.position.set(p.x, p.y + 1.75 * (a.ch.scale || 1), p.z).addScaledVector(fp.dir, 0.4);
     fpCam.lookAt(fpCam.position.x + fp.dir.x, fpCam.position.y - 0.12, fpCam.position.z + fp.dir.z);
+    // 엘리베이터 안(층 이동 직후)에서는 벽만 보이므로 이동 중 안내를 덮는다
+    const inLift = ['elev0', 'elev1'].some(id => { const z = zoneById[id]; return p.y === FLOOR_Y[z.floor] && Math.abs(p.x - z.x) < z.w / 2 + 0.3 && Math.abs(p.z - z.z) < z.d / 2 + 0.3; });
+    if (inLift !== fp.lift) { fp.lift = inLift; $('fpMove').hidden = !inLift; if (inLift) $('fpMove').textContent = `🛗 엘리베이터 · ${p.y === FLOOR_Y['1F'] ? '1F' : 'B1'}에서 이동 중`; }
   } else { // 대기 화면: 주출입구에서 아트리움 안쪽을 바라본다
     const e = zonePos('entry'); fpCam.position.set(e.x, e.y + 1.7, e.z - 1.2); fpCam.lookAt(e.x - 1.5, e.y + 1.3, e.z - 8);
+    if (fp.lift) { fp.lift = false; $('fpMove').hidden = true; }
   }
   // 1인칭 화면에서는 층 필터와 상관없이 현재 층을 보이게 하고, 자기 몸은 숨긴다
   const vis = { '1F': floors['1F'].visible, B1: floors.B1.visible };
@@ -655,9 +681,12 @@ function renderFirstPerson(x, w, h, dt) {
   if (a) a.actor.visible = true;
 }
 addEventListener('resize', resize); new ResizeObserver(resize).observe(stage); resize();
-const clock = new THREE.Clock();
+let lastMs = performance.now();
 function tick() {
-  const raw = Math.min(clock.getDelta(), 0.05), dt = raw * state.speed;
+  const nowMs = performance.now(), raw = Math.min((nowMs - lastMs) / 1000, 0.05), dt = raw * state.speed; lastMs = nowMs;
+  // 전체 보기에서 멀리서 볼 때는 표지판 글씨를 숨겨 구역 이름과 겹치지 않게 한다 (확대하거나 층을 고르면 보인다)
+  const far = state.floorView === 'all' && camera.position.distanceTo(controls.target) > 27;
+  if (far !== labelRenderer.domElement.classList.contains('far')) labelRenderer.domElement.classList.toggle('far', far);
   for (const a of state.actors) {
     if (a.done) continue;
     updateGhost(a);

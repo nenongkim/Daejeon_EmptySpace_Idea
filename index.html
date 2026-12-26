@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>쉬다가슈 시뮬레이터</title>
-<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232457C5'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' font-family='sans-serif' font-weight='700' fill='%23fff'%3E쉬%3C/text%3E%3C/svg%3E">
+<!-- 파일을 고친 뒤 브라우저가 옛 파일을 보여 주면 아래 v= 숫자를 올린다 (로컬 서버는 캐시 헤더가 없어 오래 캐시될 수 있다) -->
+<link rel="stylesheet" href="style.css?v=20261226d">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
 </script>
@@ -15,6 +17,7 @@
     <div class="eyebrow">공공청사(캠코) 유휴 공간 활용 · 시연용 시제품</div>
     <h1>쉬다가슈 시뮬레이터</h1>
   </div>
+  <div class="controls">
   <div class="seasons" id="seasons">
     <button data-season="spring">🌸 봄</button>
     <button data-season="summer" class="on">☀️ 여름</button>
@@ -27,12 +30,14 @@
     <button data-floor="B1">B1 공실</button>
   </div>
   <div class="floors" id="speed">
+    <button data-speed="0.5" title="설명하면서 천천히 보여 줄 때">0.5배속</button>
     <button data-speed="1" class="on">1배속</button>
-    <button data-speed="2">2배속</button>
+    <button data-speed="2" title="빠르게 넘길 때 (단계를 따라가기 어려울 수 있어요)">2배속</button>
   </div>
   <div class="floors">
     <button id="splitBtn" title="오른쪽 3분의 1에 가장 최근에 배치한 캐릭터의 1인칭 시점을 보여 줘요">👁 1인칭 분할</button>
     <button id="reset" title="통계·나눔 선반·배지를 비우고 진행 중인 캐릭터를 내보내요">↺ 초기화</button>
+  </div>
   </div>
 </header>
 
@@ -43,10 +48,11 @@
       <div class="label">체감온도</div><div class="temp" id="temp">34℃</div><div class="alert" id="alert">폭염경보 · 2시간마다 20분 휴식 의무</div><div id="cycle" hidden></div>
     </div>
     <div id="kit"><div class="label">오늘의 키트</div><div id="kitList"></div></div>
-    <div id="hint">구역을 클릭하면 역할을 볼 수 있어요 · 드래그로 회전, 휠로 확대</div>
+    <div id="hint">구역을 클릭하면 역할을 볼 수 있어요 · 드래그로 회전, 휠로 확대 · 확대하거나 층을 고르면 표지판 글씨가 보여요</div>
     <div id="fpView" hidden>
       <button class="fpTag" id="fpTag">1인칭 시점</button>
       <div class="fpMenu" id="fpMenu" hidden></div>
+      <div class="fpMove" id="fpMove" hidden>🛗 엘리베이터로 이동 중</div>
       <div class="fpEmpty" id="fpEmpty">아래 카드에서 이용자를 배치하면<br>그 캐릭터의 눈으로 볼 수 있어요</div>
     </div>
   </div>
@@ -75,7 +81,8 @@
 
 <div id="popup" hidden><button id="popupClose">×</button><h3 id="popupTitle"></h3><p id="popupBody"></p></div>
 
-<script type="module" src="app.js"></script>
-<script type="module" src="guide.js"></script>
+<!-- orient.js(화면 회전·좌표 보정)는 app.js와 guide.js가 같은 주소로 불러오므로 여기서 따로 싣지 않는다 (두 번 실행되면 좌표가 두 번 돌아간다) -->
+<script type="module" src="app.js?v=20261226d"></script>
+<script type="module" src="guide.js?v=20261226d"></script>
 </body>
 </html>
