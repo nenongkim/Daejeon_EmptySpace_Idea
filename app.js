@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/CSS2DRenderer.js';
 import * as F from './furnish.js?v=20261226';
-import { rectOf } from './orient.js?v=20261226i';
+import { rectOf } from './orient.js?v=20261226j';
 
 // ---------------------------------------------------------------- data
 const COLORS = { sh: 0x2457C5, tr: 0x0E8A6B, ci: 0xD98A0B, gy: 0x6b7a94 };
@@ -514,7 +514,7 @@ function removeActor(a) {
   });
 }
 function finish(a) {
-  a.done = true; a.actor.userData.label.innerHTML = `${a.ch.ic} ${a.ch.name} <span class="ok">✓</span>`; updateGhost(a);
+  a.done = true; a.doneAt = performance.now(); setTimeout(renderHud, HUD_DONE_MS + 100); a.actor.userData.label.innerHTML = `${a.ch.ic} ${a.ch.name} <span class="ok">✓</span>`; updateGhost(a);
   if (a.borrowed) { state.shelf.push(a.borrowed); renderShelf(); a.note = ` 빌린 「${a.borrowed.name}」 반납 — 선반으로 돌아가 다음 이용자가 쓴다.`; }
   state.history.unshift(a); state.history.splice(4); // 끝난 뒤에도 패널에서 결과를 다시 볼 수 있다
   renderScenario(a);
@@ -543,8 +543,9 @@ function scenarioTarget() {
   return state.actors.at(-1) || state.history[0];
 }
 // 휴대폰 HUD: 배치한 역할마다 지금 단계를 한 줄씩 쌓아 보여 준다 (끝난 역할은 ✓ 결과). 줄을 누르면 그 역할의 시나리오 시트가 열린다
+const HUD_DONE_MS = 3000; // 끝난 역할의 ✓ 결과 줄은 이만큼만 보여 주고 지운다 (시트의 기록은 남는다)
 function renderHud() {
-  const list = scenarioList(), el = $('hudStep');
+  const list = scenarioList().filter(x => !x.done || performance.now() - x.doneAt < HUD_DONE_MS), el = $('hudStep');
   if (!list.length) { el.innerHTML = '<div class="row empty">아래 카드에서 이용자를 골라 배치해 보세요</div>'; return; }
   el.innerHTML = list.map((x, i) => `<div class="row${x.done ? ' fin' : ''}" data-i="${i}">${x.ch.ic} ${x.ch.name} · ${x.done ? '✓ ' + x.ch.result : `${x.i + 1}/${x.steps.length} ${x.steps[Math.max(x.i, 0)].t}`}</div>`).join('');
   el.querySelectorAll('.row').forEach(r => r.onclick = e => { e.stopPropagation(); state.focus = list[+r.dataset.i]; renderScenario(); sheet(true); });
