@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/CSS2DRenderer.js';
 import * as F from './furnish.js?v=20261226';
-import { rectOf } from './orient.js?v=20261227a';
+import { rectOf } from './orient.js?v=20261227b';
 
 // ---------------------------------------------------------------- data
 const COLORS = { sh: 0x2457C5, tr: 0x0E8A6B, ci: 0xD98A0B, gy: 0x6b7a94 };
@@ -31,7 +31,7 @@ const ZONES = [
 
 const SEASONS = {
   // bg: 하늘색, fog/fogD: 안개(꽃가루 뿌연 공기·한파 냉기), sunI/hemiI: 빛 세기, short: 안내 데스크 표지판 문구
-  spring: { label: '봄',  temp: '18℃', alert: '꽃가루 농도 매우 높음 · 미세먼지 나쁨', short: '꽃가루 매우 높음', bg: 0xe6eadc, fog: 0xe6e8d2, fogD: 0.0025, light: 0xfff8e6, sunI: 2.2, hemiI: 1.1, kit: ['KF94 마스크', '물티슈', '손수건'], chars: ['rider', 'buyer', 'seller', 'donor'] },
+  spring: { label: '봄',  temp: '18℃', alert: '꽃가루 농도 매우 높음 · 미세먼지 나쁨', short: '꽃가루 매우 높음', bg: 0xe6eadc, fog: 0xe6e8d2, fogD: 0.0025, light: 0xfff8e6, sunI: 2.2, hemiI: 1.1, kit: ['KF94 마스크', '물티슈', '손수건'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor'] },
   summer: { label: '여름', temp: '34℃', alert: '폭염경보 · 체감온도 33℃ 이상, 2시간마다 20분 휴식 의무', short: '폭염경보', bg: 0x6fbcff, fog: 0xd6ecff, fogD: 0.003, light: 0xfffbea, sunI: 3.6, hemiI: 1.25, kit: ['쿨링팩', '쿨토시', '넥쿨러', '얼음물', '이온음료', '포도당 캔디', '선크림'], chars: ['worker', 'rider', 'buyer', 'seller', 'donor', 'elder'] },
   // cycle: 배경이 아침(a)↔낮(b)을 period초마다 오가며 일교차를 보여준다
   autumn: { label: '가을', temp: '3~19℃', alert: '일교차 16℃ · 오후 강한 비', short: '일교차 16℃', bg: 0xe8dfcf, fog: 0xe8dfcf, fogD: 0.003, light: 0xffeed6, sunI: 2.2, hemiI: 1.1,
@@ -60,16 +60,16 @@ const WEATHER = {
 
 // scenario steps: {z: zone id, t: text, fx: side effect}
 const CHARS = {
-  worker: { ic: '👷', name: '트램 공사 노동자', color: 0xff8a3d, speed: 1, tag: '쉼터', sub: s => s === 'winter' ? '한파 속 야간 작업, 쉴 실내가 없다' : s === 'autumn' ? '갑작스런 비, 젖은 채로 쉴 곳이 없다' : s === 'summer' ? '체감온도 34℃, 휴식 의무 20분인데 쉴 곳이 없다' : '공사장 근처에 쉴 곳이 없다',
-    problem: s => s === 'winter' ? '한파 속 야간 작업. 손이 얼고 쉴 실내가 없다.' : s === 'autumn' ? '갑작스런 비. 젖은 채로 쉴 곳이 없다.' : '체감온도 34℃. 2시간마다 20분 휴식이 의무지만 공사장에 쉴 그늘이 없다.',
+  worker: { ic: '👷', name: '트램 공사 노동자', color: 0xff8a3d, speed: 1, tag: '쉼터', sub: s => s === 'winter' ? '한파 속 야간 작업, 쉴 실내가 없다' : s === 'autumn' ? '갑작스런 비, 젖은 채로 쉴 곳이 없다' : s === 'summer' ? '체감온도 34℃, 휴식 의무 20분인데 쉴 곳이 없다' : s === 'spring' ? '꽃가루·미세먼지 속 장시간 옥외 작업, 마스크 갈아 낄 곳이 없다' : '공사장 근처에 쉴 곳이 없다',
+    problem: s => s === 'winter' ? '한파 속 야간 작업. 손이 얼고 쉴 실내가 없다.' : s === 'autumn' ? '갑작스런 비. 젖은 채로 쉴 곳이 없다.' : s === 'spring' ? '꽃가루 농도 매우 높음, 미세먼지 나쁨. 종일 바깥에서 일하는데 마스크를 갈아 끼우고 숨 돌릴 실내가 없다.' : '체감온도 34℃. 2시간마다 20분 휴식이 의무지만 공사장에 쉴 그늘이 없다.',
     steps: s => [
       { z: 'entry', t: '건물 앞 쉼터 안내판을 보고 들어온다 (출입 등록 없음)' },
       { z: 'desk',  t: '안내판에서 체감온도와 특보를 확인한다' },
-      { z: 'kit',   t: s === 'winter' ? '계절 키트: 핫팩·넥워머를 받는다' : s === 'autumn' ? '계절 키트: 우비·따뜻한 차를 받는다' : '계절 키트: 쿨링팩·이온음료를 받는다', fx: 'kit' },
-      { z: 'aid',   t: '온열·한랭 증상 체크표로 상태를 확인한다' },
-      { z: 'rest',  t: '냉난방 좌석에서 20분 휴식 — 휴식 의무 이행', fx: 'rest', hold: 2.2 },
+      { z: 'kit',   t: s === 'winter' ? '계절 키트: 핫팩·넥워머를 받는다' : s === 'autumn' ? '계절 키트: 우비·따뜻한 차를 받는다' : s === 'spring' ? '계절 키트: KF94 마스크·물티슈를 받아 마스크를 갈아 낀다' : '계절 키트: 쿨링팩·이온음료를 받는다', fx: 'kit' },
+      { z: 'aid',   t: s === 'spring' ? '정수기 물로 목을 축이고 물티슈로 먼지를 닦아 낸다' : '온열·한랭 증상 체크표로 상태를 확인한다' },
+      { z: 'rest',  t: s === 'spring' ? '깨끗한 실내 좌석에서 마스크를 벗고 20분 숨을 돌린다' : '냉난방 좌석에서 20분 휴식 — 휴식 의무 이행', fx: 'rest', hold: 2.2 },
       { z: 'entry', t: '현장으로 복귀한다' },
-    ], result: '법이 정한 휴식 20분을 보낼 장소가 생겼다.' },
+    ], result: s => s === 'spring' ? '마스크를 갈아 끼우고 숨 돌릴 깨끗한 실내가 생겼다.' : '법이 정한 휴식 20분을 보낼 장소가 생겼다.' },
   rider: { ic: '🛵', name: '배달 라이더', color: 0x35506b, accent: 0x3dd9c5, speed: 1.5, tag: '쉼터 + 순환', sub: '휴대폰 배터리 방전, 갑작스런 비',
     problem: () => '배달 앱이 켜진 휴대폰이 방전 직전이고, 비가 와서 젖었다.',
     steps: () => [
@@ -543,11 +543,12 @@ function scenarioTarget() {
   return state.actors.at(-1) || state.history[0];
 }
 // 휴대폰 HUD: 배치한 역할마다 지금 단계를 한 줄씩 쌓아 보여 준다 (끝난 역할은 ✓ 결과). 줄을 누르면 그 역할의 시나리오 시트가 열린다
+const resultOf = a => typeof a.ch.result === 'function' ? a.ch.result(a.season) : a.ch.result; // 결과 문구는 계절에 따라 달라질 수 있다
 const HUD_DONE_MS = 3000; // 끝난 역할의 ✓ 결과 줄은 이만큼만 보여 주고 지운다 (시트의 기록은 남는다)
 function renderHud() {
   const list = scenarioList().filter(x => !x.done || performance.now() - x.doneAt < HUD_DONE_MS), el = $('hudStep');
   if (!list.length) { el.innerHTML = '<div class="row empty">아래 카드에서 이용자를 골라 배치해 보세요</div>'; return; }
-  el.innerHTML = list.map((x, i) => `<div class="row${x.done ? ' fin' : ''}" data-i="${i}">${x.ch.ic} ${x.ch.name} · ${x.done ? '✓ ' + x.ch.result : `${x.i + 1}/${x.steps.length} ${x.steps[Math.max(x.i, 0)].t}`}</div>`).join('');
+  el.innerHTML = list.map((x, i) => `<div class="row${x.done ? ' fin' : ''}" data-i="${i}">${x.ch.ic} ${x.ch.name} · ${x.done ? '✓ ' + resultOf(x) : `${x.i + 1}/${x.steps.length} ${x.steps[Math.max(x.i, 0)].t}`}</div>`).join('');
   el.querySelectorAll('.row').forEach(r => r.onclick = e => { e.stopPropagation(); state.focus = list[+r.dataset.i]; renderScenario(); sheet(true); });
 }
 function renderScenario(a) {
@@ -559,7 +560,7 @@ function renderScenario(a) {
   const list = scenarioList();
   const chips = list.length > 1 ? `<div class="who">${list.map((x, i) => `<button data-i="${i}" class="${x === t ? 'on' : ''}${x.done ? ' fin' : ''}">${x.ch.ic} ${x.ch.name}${x.done ? ' ✓' : ''}</button>`).join('')}</div>` : '';
   const li = t.steps.map((st, i) => `<li class="${i < t.i || t.done ? 'done' : i === t.i ? 'now' : ''}"><i></i><span>${st.t}</span></li>`).join('');
-  $('scenarioBody').innerHTML = `${chips}<h4>${t.ch.ic} ${t.ch.name}</h4><div class="problem">⚠ ${t.ch.problem(t.season)}</div><ol>${li}</ol>${t.done ? `<div class="result">✓ ${t.ch.result}${t.note || ''}</div>` : ''}`;
+  $('scenarioBody').innerHTML = `${chips}<h4>${t.ch.ic} ${t.ch.name}</h4><div class="problem">⚠ ${t.ch.problem(t.season)}</div><ol>${li}</ol>${t.done ? `<div class="result">✓ ${resultOf(t)}${t.note || ''}</div>` : ''}`;
   $('scenarioBody').querySelectorAll('.who button').forEach(b => b.onclick = () => { state.focus = list[+b.dataset.i]; renderScenario(); });
 }
 function renderDeck() {
